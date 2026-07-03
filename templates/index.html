@@ -10,23 +10,30 @@
     <div id="app">
         <div class="grid" id="grid"></div>
         <canvas id="canvas"></canvas>
+        <div class="scanline-overlay"></div>
         <div class="toolbar">
-            <button id="btn-select" class="active"><span>选择</span><span>1</span></button>
-            <button id="btn-input-toggle"><span>输入切换</span><span>2</span></button>
-            <button id="btn-and"><span>与门</span><span>3</span></button>
-            <button id="btn-or"><span>或门</span><span>4</span></button>
-            <button id="btn-not"><span>非门</span><span>5</span></button>
-            <button id="btn-input"><span>输入</span><span>6</span></button>
-            <button id="btn-output"><span>输出</span><span>7</span></button>
-            <button id="btn-byte-input"><span>字节入</span><span>8</span></button>
-            <button id="btn-byte-output"><span>字节出</span><span>9</span></button>
-            <button id="btn-delete"><span>删除</span><span>0</span></button>
-            <button id="btn-clear"><span>清空</span></button>
-            <button id="btn-grid"><span>网格</span></button>
-            <button id="btn-undo"><span>撤销</span><span>Ctrl+Z</span></button>
-            <button id="btn-redo"><span>重做</span><span>Ctrl+Y</span></button>
-            <button id="btn-wire-anim" class="active"><span>✨动画</span></button>
-            <button id="btn-export-arduino" style="background:rgba(0,200,100,0.25);border-color:rgba(0,200,100,0.5)"><span>Arduino</span><span>导出</span></button>
+            <button id="btn-select" class="active" title="选择/拖动元件"><span>选择</span><span>1</span></button>
+            <button id="btn-input-toggle" title="切换输入信号"><span>输入切换</span><span>2</span></button>
+            <div class="toolbar-divider"></div>
+            <button id="btn-and" title="与门"><span>AND</span><span>3</span></button>
+            <button id="btn-or" title="或门"><span>OR</span><span>4</span></button>
+            <button id="btn-not" title="非门"><span>NOT</span><span>5</span></button>
+            <div class="toolbar-divider"></div>
+            <button id="btn-input" title="输入引脚"><span>IN</span><span>6</span></button>
+            <button id="btn-output" title="输出引脚"><span>OUT</span><span>7</span></button>
+            <button id="btn-byte-input" title="字节输入器"><span>字节入</span><span>8</span></button>
+            <button id="btn-byte-output" title="字节显示器"><span>字节出</span><span>9</span></button>
+            <div class="toolbar-divider"></div>
+            <button id="btn-delete" title="删除元件/导线"><span>删除</span><span>0</span></button>
+            <button id="btn-clear" title="清空电路"><span>清空</span></button>
+            <button id="btn-undoredo" style="display:none"></button>
+            <div class="toolbar-divider"></div>
+            <button id="btn-grid" title="切换网格显示"><span>网格</span></button>
+            <button id="btn-wire-anim" class="active" title="切换信号动画"><span>✨动画</span></button>
+            <button id="btn-undo" title="撤销 Ctrl+Z"><span>撤销</span></button>
+            <button id="btn-redo" title="重做 Ctrl+Y"><span>重做</span></button>
+            <div class="toolbar-divider"></div>
+            <button id="btn-export-arduino" title="导出 Arduino 代码"><span>Arduino</span><span>导出</span></button>
         </div>
         <div class="status-bar" id="status-bar">就绪</div>
 
@@ -161,23 +168,23 @@
 
         <!-- Arduino 导出弹窗 -->
         <div id="arduino-modal" class="modal">
-            <div class="modal-content" style="max-width:700px;width:90%">
-                <h3>Arduino 导出</h3>
-                <div id="arduino-status" style="margin-bottom:8px;font-size:13px;color:#888"></div>
+            <div class="modal-content" style="max-width:640px;width:90%">
+                <h3 style="font-family:'Orbitron','Arial Black',sans-serif;letter-spacing:2px">Arduino 导出</h3>
+                <div id="arduino-status" style="margin-bottom:10px;font-size:12px;color:rgba(0,255,255,0.5);font-family:'JetBrains Mono',monospace"></div>
                 <!-- 端口选择区 -->
-                <div id="arduino-port-area" style="margin-bottom:10px;display:flex;align-items:center;gap:8px;font-size:13px">
-                    <span style="color:#ccc">端口:</span>
-                    <select id="arduino-port-select" style="flex:1;padding:4px 8px;border-radius:4px;border:1px solid #555;background:#2a2a2a;color:#ddd;font-size:13px">
+                <div id="arduino-port-area" style="margin-bottom:12px;display:flex;align-items:center;gap:8px;font-size:12px">
+                    <span style="color:rgba(0,255,255,0.7)">端口</span>
+                    <select id="arduino-port-select" style="flex:1;padding:6px 10px;border-radius:6px;border:1px solid rgba(0,255,255,0.25);background:rgba(0,0,0,0.4);color:rgba(0,255,255,0.8);font-size:12px;font-family:'JetBrains Mono',monospace;outline:none">
                         <option value="">-- 自动检测 --</option>
                     </select>
-                    <button id="btn-arduino-refresh" style="padding:4px 12px;border-radius:4px;border:1px solid #555;background:#3a3a3a;color:#ddd;cursor:pointer">刷新</button>
-                    <button id="btn-arduino-upload" style="padding:4px 16px;border-radius:4px;border:1px solid #0a8;background:#0a8;color:#fff;cursor:pointer;font-weight:bold">编译并上传</button>
+                    <button id="btn-arduino-refresh" style="padding:6px 14px;border-radius:6px;border:1px solid rgba(0,255,255,0.25);background:rgba(0,255,255,0.08);color:rgba(0,255,255,0.7);cursor:pointer;transition:all 0.15s;font-size:12px">刷新</button>
+                    <button id="btn-arduino-upload" style="padding:6px 18px;border-radius:6px;border:1px solid rgba(0,200,100,0.4);background:rgba(0,200,100,0.15);color:rgba(0,200,100,0.9);cursor:pointer;font-weight:600;transition:all 0.15s;font-size:12px">编译上传</button>
                 </div>
-                <pre id="arduino-code" style="background:#1e1e1e;color:#d4d4d4;padding:12px;border-radius:6px;overflow:auto;max-height:360px;font-size:12px;white-space:pre-wrap;word-break:break-all"></pre>
-                <div class="modal-buttons" style="margin-top:10px">
+                <pre id="arduino-code" style="background:rgba(0,0,0,0.4);color:#d4d4d4;padding:14px;border-radius:8px;border:1px solid rgba(0,255,255,0.1);overflow:auto;max-height:320px;font-size:12px;font-family:'JetBrains Mono',monospace;white-space:pre-wrap;word-break:break-all;line-height:1.5"></pre>
+                <div class="modal-buttons" style="margin-top:12px">
                     <button id="btn-arduino-close" class="btn-cancel">关闭</button>
-                    <button id="btn-arduino-copy" class="btn-cancel" style="background:#555;color:#fff">复制代码</button>
-                    <button id="btn-arduino-download" class="btn-cancel" style="background:#4a9;color:#fff">下载 .ino</button>
+                    <button id="btn-arduino-copy" style="padding:8px 22px;border:1px solid rgba(0,255,255,0.3);border-radius:6px;background:rgba(0,255,255,0.1);color:rgba(0,255,255,0.8);cursor:pointer;font-size:13px;font-family:inherit;transition:all 0.15s">复制代码</button>
+                    <button id="btn-arduino-download" style="padding:8px 22px;border:1px solid rgba(0,200,100,0.35);border-radius:6px;background:rgba(0,200,100,0.12);color:rgba(0,200,100,0.85);cursor:pointer;font-size:13px;font-family:inherit;font-weight:500;transition:all 0.15s">下载 .ino</button>
                 </div>
             </div>
         </div>

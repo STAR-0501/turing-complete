@@ -1033,7 +1033,7 @@ function buildSignalAnimation(sourceElementId, beforeSnapshot, targetSnapshot) {
     const endOffset = startOffset + duration;
 
     const targetWireState = targetSnapshot.wireStates.get(info.wireId) || false;
-    const color = targetWireState ? '#00ff00' : '#ff0000';
+    const color = targetWireState ? '#00ff66' : '#ff2244';
 
     wireTravels.push({
       wireId: info.wireId,

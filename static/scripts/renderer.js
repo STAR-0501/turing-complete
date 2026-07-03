@@ -40,10 +40,11 @@ export function render(
   ctx.scale(zoom, zoom);
   ctx.translate(-camera.x, -camera.y);
 
-  // 绘制导线
+  // 绘制导线（带霓虹发光效果）
   for (const wire of wires) {
     // 确定导线状态
     let wireColor;
+    let glowColor;
 
     // 检查导线是否已连接（两端都有元件）
     const isConnected = wire.start.elementId && wire.end.elementId;
@@ -51,12 +52,27 @@ export function render(
     if (isConnected) {
       // 已连接的导线，根据信号状态显示颜色
       const wireState = wire.state || false;
-      wireColor = wireState ? '#00ff00' : '#ff0000';
+      wireColor = wireState ? '#00ff66' : '#ff2244';
+      glowColor = wireState ? 'rgba(0, 255, 102, 0.3)' : 'rgba(255, 34, 68, 0.3)';
     } else {
       // 未连接的导线，显示灰色
-      wireColor = '#888888';
+      wireColor = '#666666';
+      glowColor = 'rgba(100, 100, 100, 0.1)';
     }
 
+    // 发光底层
+    ctx.save();
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = 6;
+    ctx.beginPath();
+    ctx.moveTo(wire.start.x, wire.start.y);
+    ctx.lineTo(wire.end.x, wire.end.y);
+    ctx.strokeStyle = glowColor;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+
+    // 主导线
     ctx.beginPath();
     ctx.moveTo(wire.start.x, wire.start.y);
     ctx.lineTo(wire.end.x, wire.end.y);
@@ -128,6 +144,18 @@ export function render(
     ctx.rect(element.x, element.y, element.width, element.height);
     ctx.fill();
     ctx.stroke();
+
+    // 元件底部发光（元件的内发光效果）
+    if (!isMultiSelected) {
+      ctx.save();
+      ctx.shadowColor = elementColor;
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = 'transparent';
+      ctx.beginPath();
+      ctx.rect(element.x + 2, element.y + 2, element.width - 4, element.height - 4);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // 如果是多选选中，绘制额外的选中标记
     if (isMultiSelected) {
@@ -216,19 +244,32 @@ export function render(
         break;
     }
 
-    // 绘制端口
+    // 绘制端口（带霓虹发光）
     for (const input of element.inputs) {
       const portX = element.x + input.x;
       const portY = element.y + input.y;
       // BYTE_OUTPUT 输入端口根据 portStates 显示红绿
       let inputPortColor = elementColor;
+      let inputGlowColor = elementColor;
       if (element.type === 'BYTE_OUTPUT' && element.portStates) {
         const idx = element.inputs.indexOf(input);
-        inputPortColor = element.portStates[idx] ? '#00ff00' : '#ff0000';
+        const isOn = element.portStates[idx];
+        inputPortColor = isOn ? '#00ff66' : '#ff2244';
+        inputGlowColor = isOn ? 'rgba(0, 255, 102, 0.5)' : 'rgba(255, 34, 68, 0.5)';
       }
+      // 端口发光
+      ctx.save();
+      ctx.shadowColor = inputGlowColor;
+      ctx.shadowBlur = 8;
       ctx.fillStyle = inputPortColor;
       ctx.beginPath();
       ctx.arc(portX, portY, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // 端口内圈高光
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.beginPath();
+      ctx.arc(portX - 1.5, portY - 1.5, 2, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -249,10 +290,22 @@ export function render(
         portState = element.state || false;
       }
 
-      // 所有端口统一使用红绿信号色
-      ctx.fillStyle = portState ? '#00ff00' : '#ff0000';
+      const portColor = portState ? '#00ff66' : '#ff2244';
+      const portGlow = portState ? 'rgba(0, 255, 102, 0.5)' : 'rgba(255, 34, 68, 0.5)';
+
+      // 端口发光
+      ctx.save();
+      ctx.shadowColor = portGlow;
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = portColor;
       ctx.beginPath();
       ctx.arc(portX, portY, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // 端口内圈高光
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.beginPath();
+      ctx.arc(portX - 1.5, portY - 1.5, 2, 0, Math.PI * 2);
       ctx.fill();
     }
 
