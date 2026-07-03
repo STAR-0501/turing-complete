@@ -1502,7 +1502,7 @@ def _build_autonomous_system_prompt(compact_state_json, modules_str, feedback=No
 规则:
 - 基础门只允许 AND、OR、NOT、INPUT、OUTPUT。严禁直接使用 XOR 等。
 - 必须使用模块思维：复杂逻辑先搭建 -> DEFINE_FUNC -> SET+SAMPLE 验证 -> 通过后 CLEAR -> ADD <模块名> 复用。DEFINE_FUNC 后未经验证就 CLEAR 视为错误。
-- 每轮最多输出 30 条命令。如果目标需要超过 30 条命令，分多轮完成，每轮完成后先验证再继续。
+- 每轮可输出大量命令，无需分轮，直接完成全部目标。
 - 坐标规则：不要手动为每个元件算精确坐标，使用"基准坐标 + 相对偏移"策略。
   - 输入：x 固定 80，y 从 60 开始递增 80（60, 140, 220, 300...）
   - 门电路：x 固定 240，y 与对应输入的 y 对齐
@@ -1994,9 +1994,7 @@ def call_llm_stream(user_message, max_rounds_override=None, thinking_mode=False,
             execution_error = ""
             commands_truncated = False
             MAX_CMDS_PER_ROUND = int(get_ai_config().get(
-                "agent_max_cmds_per_round", 200))
-            if MAX_CMDS_PER_ROUND < 10:
-                MAX_CMDS_PER_ROUND = 10
+                "agent_max_cmds_per_round", 9999))
 
             def _execute_one_command(cmd_data):
                 nonlocal last_cmd_last_id, executed_command_count, executed_success_count, command_errors, command_results, commands_truncated
