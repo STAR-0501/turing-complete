@@ -1371,14 +1371,14 @@ function handleMouseDown(e) {
       if (element.type === 'BYTE_INPUT' && e.button === 0) {
         const inCx = element.x + element.width / 2;
         let changed = false;
-        // ▲ 增加按钮区域
-        if (worldY >= element.y + 2 && worldY <= element.y + 25 &&
+        // ▲ 增加按钮区域 (y+18 ~ y+32)
+        if (worldY >= element.y + 12 && worldY <= element.y + 38 &&
             worldX >= inCx - 14 && worldX <= inCx + 14) {
           element.byteValue = ((element.byteValue || 0) + 1) % 256;
           changed = true;
         }
-        // ▼ 减少按钮区域
-        if (worldY >= element.y + 85 && worldY <= element.y + 110 &&
+        // ▼ 减少按钮区域 (y+94 ~ y+108)
+        if (worldY >= element.y + 88 && worldY <= element.y + 114 &&
             worldX >= inCx - 14 && worldX <= inCx + 14) {
           element.byteValue = ((element.byteValue || 0) - 1 + 256) % 256;
           changed = true;

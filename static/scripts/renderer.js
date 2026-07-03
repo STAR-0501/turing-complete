@@ -203,9 +203,9 @@ export function render(
         const inCx = element.x + element.width / 2;
         // 绘制 ▲ 增加按钮
         ctx.beginPath();
-        ctx.moveTo(inCx, element.y + 8);
-        ctx.lineTo(inCx - 10, element.y + 22);
-        ctx.lineTo(inCx + 10, element.y + 22);
+        ctx.moveTo(inCx, element.y + 18);
+        ctx.lineTo(inCx - 10, element.y + 32);
+        ctx.lineTo(inCx + 10, element.y + 32);
         ctx.closePath();
         ctx.fill();
         // 绘制字节数值
@@ -214,19 +214,19 @@ export function render(
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const inVal = (element.byteValue !== undefined ? element.byteValue : 0);
-        ctx.fillText(inVal.toString(), inCx, element.y + 55);
+        ctx.fillText(inVal.toString(), inCx, element.y + 62);
         // 绘制 ▼ 减少按钮
         ctx.fillStyle = elementColor;
         ctx.beginPath();
-        ctx.moveTo(inCx, element.y + 102);
-        ctx.lineTo(inCx - 10, element.y + 88);
-        ctx.lineTo(inCx + 10, element.y + 88);
+        ctx.moveTo(inCx, element.y + 108);
+        ctx.lineTo(inCx - 10, element.y + 94);
+        ctx.lineTo(inCx + 10, element.y + 94);
         ctx.closePath();
         ctx.fill();
         // 绘制 "BIN" 标签
         ctx.fillStyle = elementColor;
         ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
-        ctx.fillText('BIN', inCx, element.y + 155);
+        ctx.fillText('BIN', inCx, element.y + 168);
         break;
       case 'BYTE_OUTPUT':
         // 绘制 BYTE_OUTPUT 边框（双线）
