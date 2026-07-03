@@ -205,34 +205,52 @@ export function render(
         ctx.strokeStyle = elementColor;
         ctx.lineWidth = 2;
         ctx.strokeRect(element.x, element.y, element.width, element.height);
+        ctx.fillStyle = elementColor;
+        const inCx = element.x + element.width / 2;
+        // 绘制 ▲ 增加按钮
+        ctx.beginPath();
+        ctx.moveTo(inCx, element.y + 8);
+        ctx.lineTo(inCx - 10, element.y + 22);
+        ctx.lineTo(inCx + 10, element.y + 22);
+        ctx.closePath();
+        ctx.fill();
         // 绘制字节数值
         ctx.fillStyle = '#ffd700';
         ctx.font = 'bold 28px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const inVal = (element.byteValue !== undefined ? element.byteValue : 0);
-        ctx.fillText(inVal.toString(), element.x + element.width / 2, element.y + element.height / 2 - 6);
+        ctx.fillText(inVal.toString(), inCx, element.y + 55);
+        // 绘制 ▼ 减少按钮
+        ctx.fillStyle = elementColor;
+        ctx.beginPath();
+        ctx.moveTo(inCx, element.y + 102);
+        ctx.lineTo(inCx - 10, element.y + 88);
+        ctx.lineTo(inCx + 10, element.y + 88);
+        ctx.closePath();
+        ctx.fill();
         // 绘制 "BIN" 标签
         ctx.fillStyle = elementColor;
         ctx.font = 'bold 10px sans-serif';
-        ctx.fillText('BIN', element.x + element.width / 2, element.y + element.height / 2 + 20);
+        ctx.fillText('BIN', inCx, element.y + 155);
         break;
       case 'BYTE_OUTPUT':
         // 绘制 BYTE_OUTPUT 边框（双线）
         ctx.strokeStyle = elementColor;
         ctx.lineWidth = 2;
         ctx.strokeRect(element.x, element.y, element.width, element.height);
+        const outCx = element.x + element.width / 2;
         // 绘制字节数值
         ctx.fillStyle = '#ffd700';
         ctx.font = 'bold 28px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const outVal = (element.byteValue !== undefined ? element.byteValue : 0);
-        ctx.fillText(outVal.toString(), element.x + element.width / 2, element.y + element.height / 2 - 6);
+        ctx.fillText(outVal.toString(), outCx, element.y + 55);
         // 绘制 "BOUT" 标签
         ctx.fillStyle = elementColor;
         ctx.font = 'bold 10px sans-serif';
-        ctx.fillText('BOUT', element.x + element.width / 2, element.y + element.height / 2 + 20);
+        ctx.fillText('BOUT', outCx, element.y + 155);
         break;
       case 'FUNCTION':
         // 绘制模块块边框

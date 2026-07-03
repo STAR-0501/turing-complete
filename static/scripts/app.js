@@ -96,13 +96,12 @@ let shouldCreateNewElement = true; // 是否应该创建新元件（用于防止
  */
 function closeModal(modalElement) {
   if (!modalElement || modalElement.classList.contains('closing')) return;
-  modalElement.classList.remove('show');
+  // 先加 .closing（此时 .show 还在，元素可见 → 动画正常播放）
   modalElement.classList.add('closing');
-  const onEnd = () => {
-    modalElement.classList.remove('closing');
-    modalElement.removeEventListener('animationend', onEnd);
-  };
-  modalElement.addEventListener('animationend', onEnd);
+  // 等动画播放完再清理 class（元素恢复 display:none）
+  setTimeout(() => {
+    modalElement.classList.remove('show', 'closing');
+  }, 300); // 匹配 CSS --duration-normal ~250ms
 }
 
 /**
@@ -301,6 +300,7 @@ async function init() {
     arduinoStatus.textContent = '⏳ 正在生成代码...';
     arduinoStatus.style.color = '#888';
     arduinoCode.textContent = '';
+    arduinoModal.classList.remove('closing');
     arduinoModal.classList.add('show');
 
     // 并行: 生成代码 + 检测板子
@@ -433,6 +433,7 @@ async function init() {
     if (e.ctrlKey && e.key.toLowerCase() === 's') {
       e.preventDefault();
       if (selectedElements.length > 0) {
+        document.getElementById('name-modal').classList.remove('closing');
         document.getElementById('name-modal').classList.add('show');
         document.getElementById('function-name-input').value = '';
         document.getElementById('function-name-input').focus();
@@ -1364,6 +1365,31 @@ function handleMouseDown(e) {
         console.log('中键点击元素:', element.type);
         duplicateElement(element);
         return;
+      }
+
+      // BYTE_INPUT: ▲/▼ 按钮点击调节数值
+      if (element.type === 'BYTE_INPUT' && e.button === 0) {
+        const inCx = element.x + element.width / 2;
+        let changed = false;
+        // ▲ 增加按钮区域
+        if (worldY >= element.y + 2 && worldY <= element.y + 25 &&
+            worldX >= inCx - 14 && worldX <= inCx + 14) {
+          element.byteValue = ((element.byteValue || 0) + 1) % 256;
+          changed = true;
+        }
+        // ▼ 减少按钮区域
+        if (worldY >= element.y + 85 && worldY <= element.y + 110 &&
+            worldX >= inCx - 14 && worldX <= inCx + 14) {
+          element.byteValue = ((element.byteValue || 0) - 1 + 256) % 256;
+          changed = true;
+        }
+        if (changed) {
+          saveState();
+          elements = calculateCircuit(elements, wires);
+          document.getElementById('status-bar').textContent = `字节输入值: ${element.byteValue}`;
+          render(ctx, elements, wires, selectedElement, selectedWire, null, selectedElements, [], null, false, zoom, camera);
+          return;
+        }
       }
 
       if (currentTool === 'input-toggle' && element.type === 'INPUT') {
@@ -2869,6 +2895,7 @@ function showCommentModal(element) {
   const commentModal = document.getElementById('comment-modal');
   const commentInput = document.getElementById('comment-input');
   commentInput.value = latestElement.comment || '';
+  commentModal.classList.remove('closing');
   commentModal.classList.add('show');
   isEditingComment = true;
   commentInput.focus();
@@ -2923,6 +2950,7 @@ function showByteValueModal(element) {
   const modal = document.getElementById('byte-value-modal');
   const input = document.getElementById('byte-value-input');
   input.value = el.byteValue !== undefined ? el.byteValue : 0;
+  modal.classList.remove('closing');
   modal.classList.add('show');
   input.focus();
   input.select();
