@@ -170,13 +170,7 @@ export function render(
 
     // 绘制元件符号
     ctx.fillStyle = elementColor;
-    ctx.font = '14px Arial';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    // 清空填充颜色（只保留文字，不覆盖背景色块）
-    ctx.fillStyle = elementColor;
-    ctx.font = 'bold 22px sans-serif';
+    ctx.font = 'bold 22px "Orbitron", "Arial Black", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -216,7 +210,7 @@ export function render(
         ctx.fill();
         // 绘制字节数值
         ctx.fillStyle = '#ffd700';
-        ctx.font = 'bold 28px monospace';
+        ctx.font = 'bold 28px "JetBrains Mono", "Courier New", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const inVal = (element.byteValue !== undefined ? element.byteValue : 0);
@@ -231,7 +225,7 @@ export function render(
         ctx.fill();
         // 绘制 "BIN" 标签
         ctx.fillStyle = elementColor;
-        ctx.font = 'bold 10px sans-serif';
+        ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
         ctx.fillText('BIN', inCx, element.y + 155);
         break;
       case 'BYTE_OUTPUT':
@@ -242,14 +236,14 @@ export function render(
         const outCx = element.x + element.width / 2;
         // 绘制字节数值
         ctx.fillStyle = '#ffd700';
-        ctx.font = 'bold 28px monospace';
+        ctx.font = 'bold 28px "JetBrains Mono", "Courier New", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const outVal = (element.byteValue !== undefined ? element.byteValue : 0);
         ctx.fillText(outVal.toString(), outCx, element.y + 55);
         // 绘制 "BOUT" 标签
         ctx.fillStyle = elementColor;
-        ctx.font = 'bold 10px sans-serif';
+        ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
         ctx.fillText('BOUT', outCx, element.y + 155);
         break;
       case 'FUNCTION':
@@ -259,7 +253,7 @@ export function render(
         ctx.strokeRect(element.x, element.y, element.width, element.height);
         // 绘制模块名称
         ctx.fillStyle = elementColor;
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 12px "Orbitron", "Arial Black", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(element.name || 'Func', element.x + element.width / 2, element.y + element.height / 2);
@@ -393,33 +387,33 @@ export function render(
 
       switch (template.type) {
         case 'AND':
-          ctx.font = 'bold ' + Math.max(10, Math.min(22, height * 0.35)) + 'px sans-serif';
+          ctx.font = 'bold ' + Math.max(10, Math.min(22, height * 0.35)) + 'px "Orbitron", "Arial Black", sans-serif';
           ctx.fillText('AND', x + width / 2, y + height / 2);
           break;
         case 'OR':
-          ctx.font = 'bold ' + Math.max(10, Math.min(22, height * 0.35)) + 'px sans-serif';
+          ctx.font = 'bold ' + Math.max(10, Math.min(22, height * 0.35)) + 'px "Orbitron", "Arial Black", sans-serif';
           ctx.fillText('OR', x + width / 2, y + height / 2);
           break;
         case 'NOT':
-          ctx.font = 'bold ' + Math.max(10, Math.min(22, height * 0.35)) + 'px sans-serif';
+          ctx.font = 'bold ' + Math.max(10, Math.min(22, height * 0.35)) + 'px "Orbitron", "Arial Black", sans-serif';
           ctx.fillText('NOT', x + width / 2, y + height / 2);
           break;
         case 'INPUT':
-          ctx.font = 'bold ' + Math.max(10, Math.min(22, height * 0.35)) + 'px sans-serif';
+          ctx.font = 'bold ' + Math.max(10, Math.min(22, height * 0.35)) + 'px "Orbitron", "Arial Black", sans-serif';
           ctx.fillText('IN', x + width / 2, y + height / 2);
           break;
         case 'OUTPUT':
-          ctx.font = 'bold ' + Math.max(10, Math.min(22, height * 0.35)) + 'px sans-serif';
+          ctx.font = 'bold ' + Math.max(10, Math.min(22, height * 0.35)) + 'px "Orbitron", "Arial Black", sans-serif';
           ctx.fillText('OUT', x + width / 2, y + height / 2);
           break;
         case 'BYTE_INPUT':
         case 'BYTE_OUTPUT':
-          ctx.font = 'bold ' + Math.max(14, Math.min(28, height * 0.25)) + 'px monospace';
+          ctx.font = 'bold ' + Math.max(14, Math.min(28, height * 0.25)) + 'px "JetBrains Mono", "Courier New", monospace';
           const bv = (template.byteValue !== undefined ? template.byteValue : 0);
           ctx.fillText(bv.toString(), x + width / 2, y + height / 2);
           break;
         case 'FUNCTION':
-          ctx.font = 'bold ' + Math.max(8, Math.min(14, height * 0.25)) + 'px sans-serif';
+          ctx.font = 'bold ' + Math.max(8, Math.min(14, height * 0.25)) + 'px "JetBrains Mono", "Courier New", monospace';
           ctx.fillText(template.name || 'Func', x + width / 2, y + height / 2);
           break;
       }
