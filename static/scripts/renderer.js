@@ -119,7 +119,7 @@ export function render(
     if (isByteElement) {
       elementColor = '#3399ff';
     } else {
-      elementColor = elementState ? '#00ff00' : '#ff0000';
+      elementColor = elementState ? '#00ff66' : '#ff2244';
     }
 
     // 检查是否被多选选中
@@ -130,13 +130,13 @@ export function render(
       // 多选高亮 - 使用青色边框
       ctx.fillStyle = isByteElement
         ? 'rgba(51, 153, 255, 0.2)'
-        : `rgba(${elementState ? '0, 255, 0' : '255, 0, 0'}, 0.2)`;
+        : `rgba(${elementState ? '0, 255, 102' : '255, 34, 68'}, 0.15)`;
       ctx.strokeStyle = '#00ffff';
       ctx.lineWidth = 3;
     } else {
       ctx.fillStyle = isByteElement
         ? 'rgba(51, 153, 255, 0.1)'
-        : `rgba(${elementState ? '0, 255, 0' : '255, 0, 0'}, 0.1)`;
+        : `rgba(${elementState ? '0, 255, 102' : '255, 34, 68'}, 0.08)`;
       ctx.strokeStyle = elementColor;
       ctx.lineWidth = 1;
     }
@@ -180,6 +180,10 @@ export function render(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
+    // 文字霓虹发光效果
+    ctx.shadowColor = elementColor;
+    ctx.shadowBlur = 6;
+
     switch (element.type) {
       case 'AND':
         ctx.fillText('AND', element.x + element.width / 2, element.y + element.height / 2);
@@ -202,7 +206,7 @@ export function render(
         ctx.lineWidth = 2;
         ctx.strokeRect(element.x, element.y, element.width, element.height);
         // 绘制字节数值
-        ctx.fillStyle = '#ffff00';
+        ctx.fillStyle = '#ffd700';
         ctx.font = 'bold 28px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -210,7 +214,7 @@ export function render(
         ctx.fillText(inVal.toString(), element.x + element.width / 2, element.y + element.height / 2 - 6);
         // 绘制 "BIN" 标签
         ctx.fillStyle = elementColor;
-        ctx.font = '10px Arial';
+        ctx.font = 'bold 10px sans-serif';
         ctx.fillText('BIN', element.x + element.width / 2, element.y + element.height / 2 + 20);
         break;
       case 'BYTE_OUTPUT':
@@ -219,7 +223,7 @@ export function render(
         ctx.lineWidth = 2;
         ctx.strokeRect(element.x, element.y, element.width, element.height);
         // 绘制字节数值
-        ctx.fillStyle = '#ffff00';
+        ctx.fillStyle = '#ffd700';
         ctx.font = 'bold 28px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -227,7 +231,7 @@ export function render(
         ctx.fillText(outVal.toString(), element.x + element.width / 2, element.y + element.height / 2 - 6);
         // 绘制 "BOUT" 标签
         ctx.fillStyle = elementColor;
-        ctx.font = '10px Arial';
+        ctx.font = 'bold 10px sans-serif';
         ctx.fillText('BOUT', element.x + element.width / 2, element.y + element.height / 2 + 20);
         break;
       case 'FUNCTION':
@@ -237,12 +241,16 @@ export function render(
         ctx.strokeRect(element.x, element.y, element.width, element.height);
         // 绘制模块名称
         ctx.fillStyle = elementColor;
-        ctx.font = '12px Arial';
+        ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(element.name || 'Func', element.x + element.width / 2, element.y + element.height / 2);
         break;
     }
+
+    // 清除文字发光，避免影响端口
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = 'transparent';
 
     // 绘制端口（带霓虹发光）
     for (const input of element.inputs) {
@@ -317,7 +325,7 @@ export function render(
       ctx.textBaseline = 'top';
       const commentX = element.x + element.width + 10;
       const commentY = element.y;
-      ctx.fillStyle = '#ffff00';
+      ctx.fillStyle = '#ffd700';
       const lines = element.comment.split('\n');
       for (let i = 0; i < lines.length; i++) {
         ctx.fillText(lines[i], commentX, commentY + i * (16 / zoom));

@@ -91,6 +91,21 @@ let isNameModalOpen = false; // 命名弹窗是否打开
 let shouldCreateNewElement = true; // 是否应该创建新元件（用于防止点击工具栏时创建多个元件）
 
 /**
+ * 关闭弹窗（带动画）
+ * @param {HTMLElement} modalElement - 弹窗 DOM 元素
+ */
+function closeModal(modalElement) {
+  if (!modalElement || modalElement.classList.contains('closing')) return;
+  modalElement.classList.remove('show');
+  modalElement.classList.add('closing');
+  const onEnd = () => {
+    modalElement.classList.remove('closing');
+    modalElement.removeEventListener('animationend', onEnd);
+  };
+  modalElement.addEventListener('animationend', onEnd);
+}
+
+/**
  * 初始化应用
  */
 async function init() {
@@ -286,7 +301,7 @@ async function init() {
     arduinoStatus.textContent = '⏳ 正在生成代码...';
     arduinoStatus.style.color = '#888';
     arduinoCode.textContent = '';
-    arduinoModal.style.display = 'flex';
+    arduinoModal.classList.add('show');
 
     // 并行: 生成代码 + 检测板子
     const [codeResult] = await Promise.all([
@@ -343,10 +358,10 @@ async function init() {
 
   // ── Arduino 模态框控制 ──────────────────────────────────────────────
   document.getElementById('btn-arduino-close').addEventListener('click', () => {
-    arduinoModal.style.display = 'none';
+    closeModal(arduinoModal);
   });
   arduinoModal.addEventListener('click', (e) => {
-    if (e.target === arduinoModal) arduinoModal.style.display = 'none';
+    if (e.target === arduinoModal) closeModal(arduinoModal);
   });
   document.getElementById('btn-arduino-copy').addEventListener('click', () => {
     navigator.clipboard.writeText(arduinoCode.textContent).catch(() => {});
@@ -398,7 +413,7 @@ async function init() {
     // 如果命名弹窗打开，只允许 Esc 关闭弹窗
     if (isNameModalOpen) {
       if (e.key === 'Escape') {
-        document.getElementById('name-modal').classList.remove('show');
+        closeModal(document.getElementById('name-modal'));
         document.getElementById('function-name-input').value = '';
         isNameModalOpen = false;
       }
@@ -2766,7 +2781,7 @@ async function initModulePanel() {
 
     const success = await saveSelectedAsFunction(name);
     if (success) {
-      document.getElementById('name-modal').classList.remove('show');
+      closeModal(document.getElementById('name-modal'));
       nameInput.value = '';
       isNameModalOpen = false;
     } else {
@@ -2779,7 +2794,7 @@ async function initModulePanel() {
   });
 
   document.getElementById('cancel-save-module').addEventListener('click', () => {
-    document.getElementById('name-modal').classList.remove('show');
+    closeModal(document.getElementById('name-modal'));
     document.getElementById('function-name-input').value = '';
     isNameModalOpen = false;
   });
@@ -2824,13 +2839,13 @@ function initCommentModal() {
         camera,
       );
     }
-    commentModal.classList.remove('show');
+    closeModal(commentModal);
     isEditingComment = false;
     commentTargetElement = null;
   });
 
   cancelBtn.addEventListener('click', () => {
-    commentModal.classList.remove('show');
+    closeModal(commentModal);
     isEditingComment = false;
     commentTargetElement = null;
   });
@@ -2883,11 +2898,11 @@ function initByteValueModal() {
         document.getElementById('status-bar').textContent = `字节输入值已设为 ${val}`;
       }
     }
-    modal.classList.remove('show');
+    closeModal(modal);
   });
 
   cancelBtn.addEventListener('click', () => {
-    modal.classList.remove('show');
+    closeModal(modal);
   });
 
   input.addEventListener('keydown', (e) => {
