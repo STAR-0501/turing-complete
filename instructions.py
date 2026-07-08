@@ -106,7 +106,7 @@ class InstructionManager:
 
         sections = []
 
-        # 1. Always 组（基础指令——始终存在）
+        # 1. 始终组（基础指令——始终存在）
         if "always" in self._groups:
             sections.append(self._groups["always"].content)
 

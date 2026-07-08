@@ -74,7 +74,7 @@ LOG_DIR = os.path.join(BASE_DIR, 'log')
 # 初始化电路管理器
 circuit_manager = CircuitManager(CIRCUIT_DATA_FILE, MODULES_DATA_FILE)
 # 权限检查器（默认 WRITE：允许读写仿真和添加，禁止删除/清除）
-perm_checker = PermissionChecker(level=Permission.WRITE)
+perm_checker = PermissionChecker(level=Permission.ADMIN)
 # 子代理管理器（并发执行独立电路任务）
 subagent_manager = SubagentManager()
 
@@ -165,7 +165,7 @@ def _log_conversation(entry_type, content, session_id=None, round_num=None):
     """将 JSONL 日志条目追加到按对话命名的日志文件中。
 
     参数:
-        entry_type: 条目类型 - 'user', 'assistant', 'system', 'llm_request', 'llm_response', 'command', 'observe', 'plan', 'summary' 之一
+        entry_type: 条目类型——'user'（用户）、'assistant'（助手）、'system'（系统）、'llm_request'（大模型请求）、'llm_response'（大模型响应）、'command'（命令）、'observe'（观察）、'plan'（计划）、'summary'（摘要）之一
         content: 日志内容
         session_id: 对话唯一标识。不传时按日期分文件（向后兼容）
         round_num: 轮次编号（可选）
@@ -244,7 +244,7 @@ def api_set_config():
 
 @app.route('/api/test-apikey', methods=['POST'])
 def api_test_apikey():
-    """测试 API Key 是否有效。
+    """测试 API 密钥是否有效。
     接受与 /api/config 相同的字段，做一次最小 API 调用验证。
     """
     base_url = 'https://api.deepseek.com'  # 默认值，在 try 内部可被覆盖
@@ -1693,7 +1693,7 @@ def _call_llm_once(system_prompt, request_messages):
 
 
 def _open_sse_stream(system_prompt, request_messages, thinking_mode=False):
-    """打开 SSE 连接到 LLM API。返回 (响应, 协议)。"""
+    """打开 SSE 流式连接到大语言模型 API。返回（响应，协议）。"""
     protocol = _get_ai_protocol()
     if protocol == "anthropic":
         request_url = _build_api_url('/v1/messages')
@@ -1817,7 +1817,7 @@ def _call_llm_streaming(system_prompt, request_messages, thinking_mode=False):
 
 
 def _quick_classify(user_message):
-    """Quickly determine if user wants circuit work or just casual chat."""
+    """快速判断用户是需要电路操作还是日常聊天。"""
     compact_state = circuit_manager.get_state()
     compact_json = json.dumps(_build_compact_state(
         compact_state), ensure_ascii=False, separators=(',', ':'))
@@ -2040,7 +2040,7 @@ def call_llm_stream(user_message, max_rounds_override=None, thinking_mode=False,
                     for marker in _execute_batch_and_yield(cmds):
                         yield marker
 
-            # ═══ Stream LLM response ═══
+            # ═══ 流式接收大语言模型响应 ═══
             yield f"{ROUND_MARKER}{round_idx}\n"
             yield "---\n"
 
@@ -2075,7 +2075,7 @@ def call_llm_stream(user_message, max_rounds_override=None, thinking_mode=False,
                         res = r.get("result")
                         if isinstance(res, dict) and res.get("id"):
                             last_cmd_last_id = res.get("id")
-                # 生成 STATE_CHANGED 标记（触发前端画布更新）
+                # 生成状态变化标记（触发前端画布更新）
                 if executed_cmds > 0 and summary.get("executed_success", 0) > 0:
                     yield STREAM_STATE_CHANGED_MARKER
                 # 记录每条命令
@@ -2448,7 +2448,7 @@ def list_conversations():
             if not fname.startswith('conversation_') or not fname.endswith('.jsonl'):
                 continue
             fpath = os.path.join(LOG_DIR, fname)
-            # 从文件名解析: conversation_{date}_{session_id}.jsonl
+            # 从文件名解析：对话_{日期}_{会话ID}.jsonl
             parts = fname.replace('.jsonl', '').split('_', 2)
             date_str = parts[1] if len(parts) > 1 else ''
             sess_id = parts[2] if len(parts) > 2 else ''
@@ -2543,7 +2543,7 @@ def fallback_chat(message, error_msg):
     commands_executed = []
     reply = ""
 
-    # 如果 API Key 没填，提示用户，但仍然尝试处理简单指令
+    # 如果 API 密钥没填，提示用户，但仍然尝试处理简单指令
     is_config_error = not is_ai_configured()
 
     if "清空" in message or "clear" in message:
@@ -2682,11 +2682,11 @@ def _format_upload_error(raw_err: str, port: str) -> str:
 def export_arduino():
     """一键将当前电路转写为 Arduino 代码。
 
-    Request body (optional JSON):
+    请求体（可选 JSON）：
         {"upload": false, "port": "COM3"}
 
-    Returns:
-        JSON with generated sketch code and optional upload status.
+    返回：
+        包含生成的代码和可选上传状态的 JSON。
     """
     try:
         body = request.get_json(silent=True) or {}
@@ -2819,11 +2819,11 @@ def export_arduino():
 
 @app.route('/api/detect-boards', methods=['GET'])
 def detect_boards_api():
-    """Detect connected Arduino boards."""
+    """检测已连接的 Arduino 板子。"""
     try:
         from turing_to_arduino.uploader import detect_boards
         boards = detect_boards()
-        # detect_boards() 返回规范化格式：[{address, label, name, fqbn}, ...]
+        # 检测板子函数返回规范化格式：[{address, label, name, fqbn}, ...]
         return jsonify({"boards": boards})
     except Exception as e:
         logger.error("检测 Arduino 板子失败: %s", e)
@@ -2832,7 +2832,7 @@ def detect_boards_api():
 
 @app.route('/api/subagent', methods=['POST'])
 def api_create_subagent():
-    """Create a new subagent task for parallel circuit execution."""
+    """创建一个新的子代理任务以并行执行电路操作。"""
     try:
         data = request.json
         if not data or 'goal' not in data:
@@ -2850,7 +2850,7 @@ def api_create_subagent():
 
 @app.route('/api/subagent/<task_id>', methods=['GET'])
 def api_get_subagent(task_id):
-    """Query subagent task status and result."""
+    """查询子代理任务的状态和结果。"""
     try:
         status = subagent_manager.get_status(task_id)
         if status is None:

@@ -107,7 +107,7 @@ class CircuitManager:
         }
 
     def _normalize_wire(self, wire, elements):
-        """归一化单根导线，兼容 standard (start/end) 和 legacy (from/to) 两种格式。"""
+        """归一化单根导线，兼容标准格式（start/end）和旧版格式（from/to）。"""
         # 提取端点数据（兼容两种格式）
         if "start" in wire and "end" in wire:
             src = wire.get("start", {})

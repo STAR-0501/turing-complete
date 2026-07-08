@@ -195,7 +195,7 @@ export function render(
         ctx.fillText('OUT', element.x + element.width / 2, element.y + element.height / 2);
         break;
       case 'BYTE_INPUT':
-        // 绘制 BYTE_INPUT 边框（双线）
+        // 绘制字节输入器边框（双线）
         ctx.strokeStyle = elementColor;
         ctx.lineWidth = 2;
         ctx.strokeRect(element.x, element.y, element.width, element.height);
@@ -223,13 +223,13 @@ export function render(
         ctx.lineTo(inCx + 10, element.y + 94);
         ctx.closePath();
         ctx.fill();
-        // 绘制 "BIN" 标签
+        // 绘制二进制标签
         ctx.fillStyle = elementColor;
         ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
         ctx.fillText('BIN', inCx, element.y + 168);
         break;
       case 'BYTE_OUTPUT':
-        // 绘制 BYTE_OUTPUT 边框（双线）
+        // 绘制字节显示器边框（双线）
         ctx.strokeStyle = elementColor;
         ctx.lineWidth = 2;
         ctx.strokeRect(element.x, element.y, element.width, element.height);
@@ -241,7 +241,7 @@ export function render(
         ctx.textBaseline = 'middle';
         const outVal = (element.byteValue !== undefined ? element.byteValue : 0);
         ctx.fillText(outVal.toString(), outCx, element.y + 55);
-        // 绘制 "BOUT" 标签
+        // 绘制字节输出标签
         ctx.fillStyle = elementColor;
         ctx.font = 'bold 10px "JetBrains Mono", "Courier New", monospace';
         ctx.fillText('BOUT', outCx, element.y + 155);
@@ -268,7 +268,7 @@ export function render(
     for (const input of element.inputs) {
       const portX = element.x + input.x;
       const portY = element.y + input.y;
-      // BYTE_OUTPUT 输入端口根据 portStates 显示红绿
+      // 字节显示器输入端口根据端口状态数组显示红绿
       let inputPortColor = elementColor;
       let inputGlowColor = elementColor;
       if (element.type === 'BYTE_OUTPUT' && element.portStates) {
@@ -297,7 +297,7 @@ export function render(
       const portX = element.x + output.x;
       const portY = element.y + output.y;
 
-      // 模块元件：根据 outputStates 显示各输出端口状态
+      // 模块元件：根据输出状态数组显示各输出端口状态
       let portState = false;
       if (element.type === 'FUNCTION' && element.outputStates) {
         const outputIndex = element.outputs.indexOf(output);

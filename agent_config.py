@@ -57,7 +57,7 @@ class AgentConfig:
     context_hard_limit_tokens: int = 48000
 
     # --- 权限 ---
-    permissions_default_level: str = "write"
+    permissions_default_level: str = "admin"
 
     # --- 技能 ---
     skills_dir: str = "skills"

@@ -1,6 +1,6 @@
-"""将 Turing Complete 的 circuit_data.json 解析为带拓扑排序的 CircuitDAG。
+"""将 Turing Complete 的 circuit_data.json 解析为带拓扑排序的电路有向无环图。
 
-处理 FUNCTION 模块展开、自动引脚映射和反馈回路检测。
+处理函数模块展开、自动引脚映射和反馈回路检测。
 仅使用 Python 标准库。
 """
 
@@ -13,7 +13,7 @@ from typing import Any
 
 @dataclass
 class CircuitNode:
-    """电路 DAG 中的单个节点。
+    """电路有向无环图（DAG）中的单个节点。
 
     属性:
         id: 电路文件中的唯一元件标识符。
@@ -35,9 +35,9 @@ class CircuitDAG:
     """电路的拓扑排序有向无环图。
 
     属性:
-        inputs: INPUT 节点，按别名排序。
-        outputs: OUTPUT 节点，按别名排序。
-        gates: AND/OR/NOT/FUNCTION 节点，拓扑排序。
+        inputs: 输入节点，按别名排序。
+        outputs: 输出节点，按别名排序。
+        gates: AND/OR/NOT/函数节点，拓扑排序。
         pin_map: 节点别名到 Arduino 数字引脚号的映射。
     """
 
@@ -163,7 +163,7 @@ def _resolve_output_targets(
 
 
 # ---------------------------------------------------------------------------
-# FUNCTION 展开
+# 函数展开
 # ---------------------------------------------------------------------------
 
 
@@ -192,7 +192,7 @@ def _get_module_definition(
     fn_el: dict[str, Any],
     modules_lookup: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
-    """获取 FUNCTION 元件的模块定义。
+    """获取函数元件的模块定义。
 
     源优先级：
       1. 元件本身的 ``moduleData``（Turing Complete
@@ -218,25 +218,23 @@ def _expand_function_elements(
     wires: list[dict[str, Any]],
     modules_lookup: dict[str, dict[str, Any]],
 ) -> None:
-    """通过内联子电路**就地**展开 FUNCTION 元件。
+    """通过内联子电路**就地**展开函数元件。
 
     策略：
-      1. 预先计算每个 FUNCTION 节点的外部源/目标。
+      1. 预先计算每个函数节点的外部源/目标。
       2. 获取模块定义（内联 ``moduleData`` 或通过别名外部查找）。
          使用模块定义中的 ``inputElementIds`` / ``outputElementIds``
          识别边界元件。
       3. 创建所有子元件的带前缀副本——包括边界元件
          （它们在重布线期间用作导线连接点）。
       4. 创建所有子导线的带前缀副本。
-      5. For each boundary INPUT: rewire all sub-circuit wires that
-         *start* at its output port — change their start to the external
-         source's output port.  Then drop the boundary element.
-      6. For each boundary OUTPUT: rewire all sub-circuit wires that
-         *end* at its input port — change their end to the external
-         target's input port.  Then drop the boundary element.
-      7. Remove the original FUNCTION element.
+      5. 对于每个边界输入：重布线所有起始于其输出端口的子电路导线
+         ——将它们的起点改为外部源的输出端口。然后丢弃该边界元件。
+      6. 对于每个边界输出：重布线所有终止于其输入端口的子电路导线
+         ——将它们的终点改为外部目标的输入端口。然后丢弃该边界元件。
+      7. 移除原始函数元件。
 
-    This avoids phantom bridge wires and keeps the wire graph consistent.
+    这避免了虚假的桥接导线，并保持导线图的一致性。
     """
     fn_indices = [
         i for i, el in enumerate(elements) if el.get("type") == "FUNCTION"
@@ -292,7 +290,7 @@ def _expand_function_elements(
             el["id"]: f"{prefix}_{el['id']}" for el in sub_els
         }
 
-        # 到此 FUNCTION 的外部连接
+        # 到此函数的外部连接
         ext_sources = parent_sources.get(fn_id, [])
         ext_targets = parent_targets.get(fn_id, [])
 
@@ -314,8 +312,8 @@ def _expand_function_elements(
             mapped_sub_wires.append(_copy_wire_with_mapped_ids(w, id_map))
 
         # ----------------------------------------------------------------
-        # 重布线：边界 INPUT -> 外部源
-        # 查找从每个边界 INPUT 输出端口开始的子电路导线
+        # 重布线：边界输入 -> 外部源
+        # 查找从每个边界输入输出端口开始的子电路导线
         # 并将它们重定向到外部源。
         # ----------------------------------------------------------------
         for i, s_inp in enumerate(sub_inputs):
@@ -339,7 +337,7 @@ def _expand_function_elements(
             if not ext_out_port_id:
                 continue
 
-            # 重布线：将导线起点从子 INPUT 输出改为外部源
+            # 重布线：将导线起点从子输入输出改为外部源
             for mw in mapped_sub_wires:
                 start = mw.get("start", {})
                 if isinstance(start, dict):
@@ -352,8 +350,8 @@ def _expand_function_elements(
                         start["isInput"] = False
 
         # ----------------------------------------------------------------
-        # 重布线：边界 OUTPUT -> 外部目标
-        # 查找结束于每个边界 OUTPUT 输入端口的子电路导线
+        # 重布线：边界输出 -> 外部目标
+        # 查找结束于每个边界输出输入端口的子电路导线
         # 并将它们重定向到外部目标。
         # ----------------------------------------------------------------
         for i, s_out in enumerate(sub_outputs):
@@ -377,7 +375,7 @@ def _expand_function_elements(
             if not ext_in_port_id:
                 continue
 
-            # 重布线：将导线终点从子 OUTPUT 输入改为外部目标
+            # 重布线：将导线终点从子输出输入改为外部目标
             for mw in mapped_sub_wires:
                 end = mw.get("end", {})
                 if isinstance(end, dict):
@@ -403,14 +401,14 @@ def _expand_function_elements(
         # 将重布线后的子电路导线添加到主导线列表
         wires.extend(mapped_sub_wires)
 
-    # 移除原始 FUNCTION 元件
+    # 移除原始函数元件
     elements[:] = [el for el in elements if el["id"] not in remove_ids]
     # 添加非边界子元件
     elements.extend(new_elements)
 
 
 # ---------------------------------------------------------------------------
-# Topological sort (Kahn)
+# 拓扑排序 (Kahn 算法)
 # ---------------------------------------------------------------------------
 
 
@@ -456,7 +454,7 @@ def _kahn_sort(gates: list[CircuitNode]) -> list[CircuitNode]:
 
 
 # ---------------------------------------------------------------------------
-# Public API
+# 公共 API
 # ---------------------------------------------------------------------------
 
 
@@ -464,15 +462,15 @@ def parse_circuit(
     data: dict[str, Any],
     modules_data: dict[str, Any] | None = None,
 ) -> CircuitDAG:
-    """将 Turing Complete 电路解析为拓扑排序的 CircuitDAG。
+    """将 Turing Complete 电路解析为拓扑排序的电路有向无环图。
 
     参数：
         data: 解析后的 ``circuit_data.json`` 内容。
         modules_data: 解析后的 ``modules_data.json`` 内容（可选）。
-            用于将 FUNCTION 元件展开为其子电路。
+            用于将函数元件展开为其子电路。
 
     返回：
-        一个包含 inputs、outputs、gates（拓扑排序）和自动分配的 pin_map 的 CircuitDAG。
+        一个包含 inputs、outputs、gates（拓扑排序）和自动分配的 pin_map 的电路有向无环图。
 
     抛出：
         ValueError: 如果电路包含反馈回路或超过最大 I/O 引脚数（12）。
@@ -480,7 +478,7 @@ def parse_circuit(
     raw_elements: list[dict[str, Any]] = data.get("elements", [])
     raw_wires: list[dict[str, Any]] = data.get("wires", [])
 
-    # 如果有模块数据，展开 FUNCTION 模块
+    # 如果有模块数据，展开函数模块
     modules_lookup = _normalise_modules(modules_data)
     if modules_lookup and any(
         el.get("type") == "FUNCTION" for el in raw_elements

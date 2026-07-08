@@ -1,6 +1,6 @@
 /**
  * 主应用模块
- * 整合所有其他模块，处理用户交互（Canvas 编辑器核心）
+ * 整合所有其他模块，处理用户交互（画布编辑器核心）
  */
 import { generateId, distance, isPointOnWire } from './utils.js';
 import { createElement } from './elements.js';
@@ -21,7 +21,7 @@ let wireStart = null;
 let gridEnabled = true;
 let history = [];
 let historyIndex = -1;
-let currentTool = 'select'; // select, input-toggle, delete
+let currentTool = 'select'; // 选择工具、输入切换工具、删除工具
 let isPlacingElement = false;
 let currentElementToPlace = null;
 let isMiddleClickCopy = false; // 中键复制后连续放置模式
@@ -96,12 +96,12 @@ let shouldCreateNewElement = true; // 是否应该创建新元件（用于防止
  */
 function closeModal(modalElement) {
   if (!modalElement || modalElement.classList.contains('closing')) return;
-  // 先加 .closing（此时 .show 还在，元素可见 → 动画正常播放）
+  // 先添加 .closing 类名（此时 .show 还在，元素可见 → 动画正常播放）
   modalElement.classList.add('closing');
-  // 等动画播放完再清理 class（元素恢复 display:none）
+  // 等动画播放完再清理类名（元素恢复不显示）
   setTimeout(() => {
     modalElement.classList.remove('show', 'closing');
-  }, 300); // 匹配 CSS --duration-normal ~250ms
+  }, 300); // 匹配 CSS 过渡时长约 250 毫秒
 }
 
 /**
@@ -116,10 +116,10 @@ async function init() {
   loadFromLocalStorage();
 
   // 事件监听
-  window.addEventListener('mousemove', handleMouseMove); // 改为 window 监听，以支持鼠标在任何位置（包括覆盖层）
+  window.addEventListener('mousemove', handleMouseMove); // 改为窗口对象监听，以支持鼠标在任何位置（包括覆盖层）
   window.addEventListener('mouseup', handleMouseUp);
 
-  // 只添加一个mousedown事件监听器到canvas
+  // 只添加一个鼠标按下事件监听器到画布
   canvas.addEventListener('mousedown', (e) => {
     // 阻止中键默认的滚动行为
     if (e.button === 1) {
@@ -129,13 +129,13 @@ async function init() {
   });
 
   canvas.addEventListener('auxclick', handleMouseDown); // 支持中键点击
-  // 阻止右键菜单（使用 window 监听确保捕获所有右键点击）
+  // 阻止右键菜单（使用窗口对象监听确保捕获所有右键点击）
   window.addEventListener('contextmenu', handleContextMenu);
   // 添加滚轮缩放功能
   canvas.addEventListener('wheel', handleWheel);
   window.addEventListener('resize', resizeCanvas);
 
-  // 定期从服务器同步状态 (为了AI指令系统的实时性)
+  // 定期从服务器同步状态（为了人工智能指令系统的实时性）
   setInterval(async () => {
     // 如果正在操作中，或者刚保存完（防止覆盖最新的本地改动），不从服务器加载
     const now = Date.now();
@@ -149,7 +149,7 @@ async function init() {
       now - lastSaveTime > 3000
     ) {
       await loadFromServer();
-      await loadModulesFromServer(); // 动态加载模块列表，以响应 AI 的封装操作
+      await loadModulesFromServer(); // 动态加载模块列表，以响应人工智能的封装操作
     }
   }, 2000);
 
@@ -245,7 +245,7 @@ async function init() {
     document.getElementById('status-bar').textContent = wireAnimationEnabled ? '线路动画已开启' : '线路动画已关闭';
   });
 
-  // Arduino 导出 + 端口选择
+  // Arduino 导出和端口选择
   const arduinoModal = document.getElementById('arduino-modal');
   const arduinoStatus = document.getElementById('arduino-status');
   const arduinoCode = document.getElementById('arduino-code');
@@ -292,7 +292,7 @@ async function init() {
     return await resp.json();
   }
 
-  // ── 按钮: 打开 Arduino 弹窗 ───────────────────────────────────────
+  // ── 按钮：打开 Arduino 弹窗 ───────────────────────────────────────
   document.getElementById('btn-export-arduino').addEventListener('click', async function () {
     const statusBar = document.getElementById('status-bar');
     statusBar.textContent = '正在生成 Arduino 代码...';
@@ -324,7 +324,7 @@ async function init() {
     }
   });
 
-  // ── 按钮: 编译并上传 ────────────────────────────────────────────────
+  // ── 按钮：编译并上传 ────────────────────────────────────────────────
   document.getElementById('btn-arduino-upload').addEventListener('click', async function () {
     const port = arduinoPortSelect.value;
     const statusBar = document.getElementById('status-bar');
@@ -351,7 +351,7 @@ async function init() {
     }
   });
 
-  // ── 按钮: 刷新端口 ─────────────────────────────────────────────────
+  // ── 按钮：刷新端口 ─────────────────────────────────────────────────
   document.getElementById('btn-arduino-refresh').addEventListener('click', function () {
     refreshBoardList();
   });
@@ -376,7 +376,7 @@ async function init() {
     URL.revokeObjectURL(url);
   });
 
-  // 清除所有工具按钮的高亮（跳过动画开关这类独立 toggle）
+  // 清除所有工具按钮的高亮（跳过动画开关这类独立切换按钮）
   function clearToolbarActive() {
     document.querySelectorAll('.toolbar button').forEach((btn) => {
       if (btn.id === 'btn-wire-anim') return;
@@ -384,7 +384,7 @@ async function init() {
     });
   }
 
-  // 初始化模块相关功能（fire-and-forget，不阻塞 UI 事件绑定）
+  // 初始化模块相关功能（触发后自动执行，不阻塞界面事件绑定）
   initModulePanel().catch((err) => console.error('initModulePanel 异常:', err));
 
   // 初始化注释功能
@@ -396,10 +396,10 @@ async function init() {
 
   // 处理键盘按下事件
   function handleKeyDown(e) {
-    // 如果焦点在文本输入框中（Agent 输入框、注释弹窗等），放行编辑快捷键
+    // 如果焦点在文本输入框中（助手输入框、注释弹窗等），放行编辑快捷键
     const target = e.target;
     if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
-      // Ctrl/Meta 系快捷键（全选、复制、粘贴等）全部放行
+      // Ctrl/Meta 修饰键组合快捷键（全选、复制、粘贴等）全部放行
       if (e.ctrlKey || e.metaKey) return;
       // 字节值输入框放行所有按键
       if (target.id === 'byte-value-input') return;
@@ -410,7 +410,7 @@ async function init() {
       return;
     }
 
-    // 如果命名弹窗打开，只允许 Esc 关闭弹窗
+    // 如果命名弹窗打开，只允许退出键关闭弹窗
     if (isNameModalOpen) {
       if (e.key === 'Escape') {
         closeModal(document.getElementById('name-modal'));
@@ -429,7 +429,7 @@ async function init() {
       return;
     }
 
-    // Ctrl+S 保存选中为模块
+    // Ctrl+S 快捷键保存选中为模块
     if (e.ctrlKey && e.key.toLowerCase() === 's') {
       e.preventDefault();
       if (selectedElements.length > 0) {
@@ -444,28 +444,49 @@ async function init() {
       return;
     }
 
-    // Ctrl+D 删除选中的元件
+    // Ctrl+D 快捷键删除选中的元件
     if (e.ctrlKey && e.key.toLowerCase() === 'd') {
       e.preventDefault();
       deleteSelected();
       return;
     }
 
-    // Ctrl+C 复制选中的元件
+    // 删除键或退格键删除选中元件（支持批量）
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      if (selectedElements.length > 0) {
+        deleteSelected();
+      } else if (selectedElement) {
+        // 单元件删除（复用批量删除函数的逻辑，但只删一个）
+        wires = wires.filter(
+          (wire) => wire.start.elementId !== selectedElement.id && wire.end.elementId !== selectedElement.id,
+        );
+        elements = elements.filter((el) => el.id !== selectedElement.id);
+        selectedElement = null;
+        selectedWire = null;
+        saveState();
+        elements = calculateCircuit(elements, wires);
+        document.getElementById('status-bar').textContent = '元件已删除';
+        render(ctx, elements, wires, selectedElement, selectedWire, null, [], [], null, false, zoom, camera);
+      }
+      return;
+    }
+
+    // Ctrl+C 快捷键复制选中的元件
     if (e.ctrlKey && e.key.toLowerCase() === 'c') {
       e.preventDefault();
       copySelected();
       return;
     }
 
-    // Ctrl+V 粘贴元件
+    // Ctrl+V 快捷键粘贴元件
     if (e.ctrlKey && e.key.toLowerCase() === 'v') {
       e.preventDefault();
       startPaste();
       return;
     }
 
-    // Ctrl+A 全选
+    // Ctrl+A 快捷键全选
     if (e.ctrlKey && e.key.toLowerCase() === 'a') {
       e.preventDefault();
       if (elements.length > 0) {
@@ -477,7 +498,7 @@ async function init() {
       return;
     }
 
-    // ESC 取消所有放置状态
+    // 退出键取消所有放置状态
     if (e.key === 'Escape') {
       // 取消粘贴模式
       if (isPasting) {
@@ -554,7 +575,7 @@ async function init() {
     }
   }
 
-  // 从服务器加载电路状态（延迟到 UI 事件绑定之后，防止网络挂起阻塞工具栏）
+  // 从服务器加载电路状态（延迟到界面事件绑定之后，防止网络挂起阻塞工具栏）
   await loadFromServer();
 
   // 初始化历史记录
@@ -841,7 +862,7 @@ function duplicateElement(sourceElement) {
     newElement = createElement(sourceElement.type, worldX, worldY);
 
     if (newElement) {
-      // 复制状态（对于INPUT元件）
+      // 复制状态（对于输入元件）
       if (sourceElement.type === 'INPUT') {
         newElement.state = sourceElement.state;
       }
@@ -1156,7 +1177,7 @@ function handleMouseDown(e) {
   }
 
   // 右键点击 - 始终启动拖动屏幕（无论点击哪里）
-  // 只有 mousedown 事件会触发 panning，auxclick 不会
+  // 只有鼠标按下事件会触发拖动，辅助点击事件不会
   if (e.button === 2 && e.type === 'mousedown') {
     e.preventDefault(); // 阻止默认右键菜单
 
@@ -1179,7 +1200,7 @@ function handleMouseDown(e) {
       const targetElement = elements.find((el) => el.id === clickedElement.id);
       if (!targetElement) return;
 
-      // BYTE_INPUT: 显示字节值设置弹窗
+      // 字节输入器：显示字节值设置弹窗
       if (targetElement.type === 'BYTE_INPUT') {
         selectedElement = targetElement;
         selectedWire = null;
@@ -1220,12 +1241,12 @@ function handleMouseDown(e) {
     return;
   }
 
-  // 如果是 auxclick 事件且是右键，不执行后续逻辑（防止 panning 被重新触发）
+  // 如果是辅助点击事件且是右键，不执行后续逻辑（防止拖动被重新触发）
   if (e.type === 'auxclick' && e.button === 2) {
     return;
   }
 
-  // 如果不是左键且不是 auxclick（用于中键点击），则不处理后续逻辑
+  // 如果不是左键且不是辅助点击事件（用于中键点击），则不处理后续逻辑
   if (e.button !== 0 && e.type !== 'auxclick') {
     return;
   }
@@ -1250,12 +1271,12 @@ function handleMouseDown(e) {
     e.stopPropagation();
   }
 
-  // 重置 shouldCreateNewElement
+  // 重置是否创建新元件标记
   shouldCreateNewElement = true;
 
   // 如果正在放置模块元件
   if (isPlacingFunction && currentFunctionToPlace && e.button === 0) {
-    // 检查点击是否在 canvas 上（不在工具栏等其他UI元素上）
+    // 检查点击是否在画布上（不在工具栏等其他界面元素上）
     const target = e.target || e.srcElement;
     if (target && target.id === 'canvas') {
       currentFunctionToPlace.x = snapToGrid(currentFunctionToPlace.x);
@@ -1271,7 +1292,7 @@ function handleMouseDown(e) {
       elements = calculateCircuit(elements, wires);
       render(ctx, elements, wires, selectedElement, selectedWire, null, [], [], null, false, zoom, camera);
     } else {
-      // 点击的不是 canvas，取消放置状态，但不创建新元件
+      // 点击的不是画布，取消放置状态，但不创建新元件
       shouldCreateNewElement = false;
       isPlacingFunction = false;
       currentFunctionToPlace = null;
@@ -1281,13 +1302,13 @@ function handleMouseDown(e) {
 
   // 如果正在粘贴模式，左键点击执行粘贴
   if (isPasting && e.button === 0) {
-    // 检查点击是否在 canvas 上
+    // 检查点击是否在画布上
     const target = e.target || e.srcElement;
     if (target && target.id === 'canvas') {
       console.log('执行粘贴');
       executePaste();
     } else {
-      // 点击不在 canvas 上，取消粘贴状态，但不创建新元件
+      // 点击不在画布上，取消粘贴状态，但不创建新元件
       shouldCreateNewElement = false;
       isPasting = false;
     }
@@ -1313,7 +1334,7 @@ function handleMouseDown(e) {
       document.getElementById('status-bar').textContent = `${elementToPlace.type} 元件已放置`;
       render(ctx, elements, wires, selectedElement, selectedWire, null, [], [], null, false, zoom, camera);
     } else {
-      // 点击的不是 canvas（可能是工具栏按钮），取消当前放置状态，但不创建新元件
+      // 点击的不是画布（可能是工具栏按钮），取消当前放置状态，但不创建新元件
       shouldCreateNewElement = false;
       isPlacingElement = false;
       currentElementToPlace = null;
@@ -1322,7 +1343,7 @@ function handleMouseDown(e) {
   }
 
   // 如果正在放置元素（仅用于中键复制后的跟随鼠标，不拦截左键点击）
-  // 注意：这里不 return，让左键点击可以继续执行其他逻辑（选择、拖拽等）
+  // 注意：这里不提前返回，让左键点击可以继续执行其他逻辑（选择、拖拽等）
 
   // 检查是否点击了端口
   for (const element of elements) {
@@ -1358,7 +1379,7 @@ function handleMouseDown(e) {
     ) {
       console.log('点击元件: button=', e.button, 'type=', e.type);
 
-      // 中键点击复制元素（auxclick事件，button === 1 表示中键）
+      // 中键点击复制元素（鼠标辅助点击事件，中键按钮）
       if (e.type === 'auxclick' && e.button === 1) {
         e.preventDefault(); // 阻止默认的中键行为
         e.stopPropagation(); // 阻止事件冒泡
@@ -1367,17 +1388,17 @@ function handleMouseDown(e) {
         return;
       }
 
-      // BYTE_INPUT: ▲/▼ 按钮点击调节数值
+      // 字节输入器：▲/▼ 按钮点击调节数值
       if (element.type === 'BYTE_INPUT' && e.button === 0) {
         const inCx = element.x + element.width / 2;
         let changed = false;
-        // ▲ 增加按钮区域 (y+18 ~ y+32)
+        // ▲ 增加按钮区域（y+18 到 y+32）
         if (worldY >= element.y + 12 && worldY <= element.y + 38 &&
             worldX >= inCx - 14 && worldX <= inCx + 14) {
           element.byteValue = ((element.byteValue || 0) + 1) % 256;
           changed = true;
         }
-        // ▼ 减少按钮区域 (y+94 ~ y+108)
+        // ▼ 减少按钮区域（y+94 到 y+108）
         if (worldY >= element.y + 88 && worldY <= element.y + 114 &&
             worldX >= inCx - 14 && worldX <= inCx + 14) {
           element.byteValue = ((element.byteValue || 0) - 1 + 256) % 256;
@@ -1513,7 +1534,7 @@ function handleMouseDown(e) {
     // 创建新的副本用于下一次放置
     const sourceElement = lastMiddleClickElement;
     if (sourceElement) {
-      // 使用lastMiddleClickElement作为源来创建新副本
+      // 使用最后中键复制元件作为源来创建新副本
       const newElement = createElementForMiddleClickCopy(sourceElement, worldX, worldY);
       if (newElement) {
         currentElementToPlace = newElement;
@@ -1536,7 +1557,7 @@ function handleMouseDown(e) {
   console.log('点击空白处: currentTool=', currentTool, 'button=', e.button);
   if (currentTool === 'select' && e.button === 0) {
     if (e.ctrlKey || e.metaKey) {
-      // Ctrl+左键 - 框选
+      // Ctrl+左键进入框选模式
       isSelecting = true;
       isPanning = false;
       selectionStart = { x: worldX, y: worldY };
@@ -1610,7 +1631,7 @@ function handleMouseMove(e) {
     return;
   }
 
-  // 处理拖动屏幕 (Panning)
+  // 处理拖动屏幕（平移）
   if (isPanning) {
     // 计算偏移量（转换为世界坐标）
     const deltaX = (mouseX - panOffset.x) / zoom;
@@ -1660,7 +1681,7 @@ function handleMouseMove(e) {
 
   // 处理集体拖动
   if (isGroupDragging && selectedElements.length > 0) {
-    // Snap the group's new root position, then apply delta to each element
+    // 将群组的新根位置对齐网格，然后将偏移量应用于每个元件
     const firstItem = groupDragOffsets[0];
     const newRootX = snapToGrid(worldX - firstItem.offsetX);
     const newRootY = snapToGrid(worldY - firstItem.offsetY);
@@ -1699,7 +1720,7 @@ function handleMouseMove(e) {
   if (isDragging && selectedElement) {
     const snappedX = snapToGrid(worldX - dragOffset.x);
     const snappedY = snapToGrid(worldY - dragOffset.y);
-    // Only move if position actually changed (avoid jitter when snapping)
+    // 仅在位置实际改变时移动（避免对齐时抖动）
     if (snappedX !== selectedElement.x || snappedY !== selectedElement.y) {
       moveElementWithAutoSeparation(
         selectedElement,
@@ -1789,7 +1810,7 @@ function handleMouseMove(e) {
  * @param {object} element - 要绘制的临时元素
  */
 function drawTemporaryElement(ctx, element) {
-  // 绘制临时元件，使用与render模块相同的相机变换
+  // 绘制临时元件，使用与渲染模块相同的相机变换
   ctx.save();
   ctx.translate(ctx.canvas.width / 2, ctx.canvas.height / 2);
   ctx.scale(zoom, zoom);
@@ -1947,13 +1968,13 @@ function copySelected() {
   clipboardElements = selectedElements.map((el) => {
     const newEl = {
       ...el,
-      _originalId: el.id, // 保存原始ID用于导线映射
-      id: generateId(), // 生成新ID
+      _originalId: el.id, // 保存原始标识符用于导线映射
+      id: generateId(), // 生成新标识符
       inputs: el.inputs.map((input) => ({ ...input })),
       outputs: el.outputs.map((output) => ({ ...output })),
     };
 
-    // 如果是模块元件，需要深拷贝 moduleData
+    // 如果是模块元件，需要深拷贝模块数据
     if (el.type === 'FUNCTION' && el.moduleData) {
       newEl.moduleData = JSON.parse(JSON.stringify(el.moduleData));
     }
@@ -2029,13 +2050,13 @@ function executePaste() {
   if (!isPasting || clipboardElements.length === 0) return;
 
   const newElements = [];
-  const idMapping = {}; // 旧ID到新ID的映射
+  const idMapping = {}; // 旧标识符到新标识符的映射
 
   // 创建新元件
   for (const template of clipboardElements) {
     let newElement;
     if (template.type === 'FUNCTION' && template.moduleData) {
-      // 模块元件需要特殊处理，传递 moduleData
+      // 模块元件需要特殊处理，传递模块数据
       newElement = createElement('FUNCTION', 0, 0, {
         name: template.name,
         functionElements: template.moduleData.elements,
@@ -2073,7 +2094,7 @@ function executePaste() {
         }
       }
 
-      // 保存ID映射（用于后续连接导线）
+      // 保存标识符映射（用于后续连接导线）
       idMapping[template._originalId] = newElement.id;
 
       elements.push(newElement);
@@ -2092,7 +2113,7 @@ function executePaste() {
       const endElement = newElements.find((el) => el.id === newEndElementId);
 
       if (startElement && endElement) {
-        // 通过索引找到对应的端口（createElement创建的端口ID不同，但索引相同）
+        // 通过索引找到对应的端口（创建元件函数创建的端口标识符不同，但索引相同）
         const startElementTemplate = clipboardElements.find((el) => el._originalId === wireTemplate.start.elementId);
         const endElementTemplate = clipboardElements.find((el) => el._originalId === wireTemplate.end.elementId);
 
@@ -2648,7 +2669,7 @@ export async function loadFromServer() {
     clearTimeout(timeout);
     const result = await response.json();
 
-    // 保存当前选中的元件ID
+    // 保存当前选中的元件标识符
     const selectedElementIds = selectedElements.map((el) => el.id);
 
     if (result.elements) {
@@ -2811,7 +2832,7 @@ async function initModulePanel() {
       nameInput.value = '';
       isNameModalOpen = false;
     } else {
-      // 保存失败时用 alert 提示
+      // 保存失败时用弹窗提示
       const statusText = document.getElementById('status-bar').textContent;
       alert(statusText);
       nameInput.focus();
@@ -2844,7 +2865,7 @@ function initCommentModal() {
 
   confirmBtn.addEventListener('click', () => {
     if (commentTargetElement) {
-      // 更新 elements 数组中的对应元件
+      // 更新元件数组中的对应元件
       const elementInArray = elements.find((el) => el.id === commentTargetElement.id);
       if (elementInArray) {
         elementInArray.comment = commentInput.value;
@@ -2889,7 +2910,7 @@ function initCommentModal() {
  * 显示注释编辑弹窗
  */
 function showCommentModal(element) {
-  // 重新从 elements 数组获取最新数据，确保注释是最新的
+  // 重新从元件数组获取最新数据，确保注释是最新的
   const latestElement = elements.find((el) => el.id === element.id) || element;
   commentTargetElement = latestElement;
   const commentModal = document.getElementById('comment-modal');
@@ -2989,7 +3010,7 @@ async function saveSelectedAsFunction(name) {
     (wire) => selectedIds.includes(wire.start.elementId) && selectedIds.includes(wire.end.elementId),
   );
 
-  // 获取输入和输出元件ID列表
+  // 获取输入和输出元件标识符列表
   const inputElementIds = selectedElements.filter((el) => el.type === 'INPUT').map((el) => el.id);
   const outputElementIds = selectedElements.filter((el) => el.type === 'OUTPUT').map((el) => el.id);
 
@@ -3116,7 +3137,7 @@ function startPlaceFunction(modData) {
     isPlacingFunction = true;
     console.log('isPlacingFunction set to true');
 
-    // 禁用模块面板的点击事件，让点击可以传到 canvas
+    // 禁用模块面板的点击事件，让点击可以传到画布
     const modulePanel = document.getElementById('module-panel');
     const moduleList = document.getElementById('module-list');
     const moduleItems = document.querySelectorAll('.module-item');

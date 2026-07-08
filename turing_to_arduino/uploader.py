@@ -1,4 +1,4 @@
-"""arduino-cli CLI 的包装器，用于编译、板子检测和上传操作。"""
+"""arduino-cli 命令行界面的包装器，用于编译、板子检测和上传操作。"""
 
 import json
 import shutil
@@ -16,7 +16,7 @@ __all__ = [
 
 ARDUINO_CLI = "arduino-cli"
 
-# ── Dependency check / doctor ───────────────────────────────────────────
+# ── 依赖检查 / 诊断 ───────────────────────────────────────────
 
 
 def _get_arduino_cli_install_guide() -> str:
@@ -60,12 +60,12 @@ def doctor() -> list[dict[str, Any]]:
     返回：
         检查结果列表，每个字典包含键：
           - name: 检查名称
-          - status: \"pass\" / \"fail\" / \"warn\"
+          - status: "pass" / "fail" / "warn"
           - message: 人类可读的描述
     """
     results: list[dict[str, Any]] = []
 
-    # Check 1: arduino-cli binary
+    # 检查 1：arduino-cli 可执行文件
     cli_path = shutil.which(ARDUINO_CLI)
     if cli_path:
         results.append({
@@ -81,7 +81,7 @@ def doctor() -> list[dict[str, Any]]:
         })
         return results  # can't check further without arduino-cli
 
-    # Check 2: arduino:avr core
+    # 检查 2：arduino:avr 核心
     try:
         result = subprocess.run(
             [ARDUINO_CLI, "core", "list", "--format", "json"],
@@ -123,7 +123,7 @@ def doctor() -> list[dict[str, Any]]:
             "message": f"Error checking cores: {e}",
         })
 
-    # Check 3: connected boards
+    # 检查 3：连接的板子
     try:
         board_result = subprocess.run(
             [ARDUINO_CLI, "board", "list", "--format", "json"],
@@ -166,7 +166,7 @@ def doctor() -> list[dict[str, Any]]:
 
 
 def print_doctor_report(results: list[dict[str, Any]]) -> None:
-    """将格式化的诊断报告打印到 stdout。"""
+    """将格式化的诊断报告打印到标准输出。"""
     status_icons = {"pass": "[OK]", "fail": "[FAIL]", "warn": "[WARN]"}
     all_pass = all(r["status"] == "pass" for r in results)
     print()
@@ -237,7 +237,7 @@ def _normalize_board_list(data: Any) -> list[dict[str, Any]]:
         字典列表，每个包含键：address, label, name, fqbn。
     """
     if isinstance(data, list):
-        # Legacy format — normalize to same flat structure
+        # 旧版格式 — 规范化为相同的扁平结构
         result: list[dict[str, Any]] = []
         for entry in data:
             if not isinstance(entry, dict):

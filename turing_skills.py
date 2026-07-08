@@ -1,4 +1,4 @@
-"""Turing Complete 电路模拟器的结构化技能管理系统。
+"""图灵完备电路模拟器的结构化技能管理系统。
 
 提供带 frontmatter 解析的 Skill 数据类和 SkillManager，
 管理结构化技能文件目录和 index.json 注册表。
@@ -220,7 +220,7 @@ class SkillManager:
             return list(self._skills.values())
 
     def get_by_tags(self, tags: Optional[List[str]] = None) -> List[Skill]:
-        """按标签过滤技能。如果 tags 为 None/空，返回全部。"""
+        """按标签过滤技能。如果标签为 None 或空，返回全部。"""
         if not tags:
             return self.list_all()
         tags_lower = [t.lower().strip() for t in tags if t.strip()]
@@ -233,9 +233,9 @@ class SkillManager:
             ]
 
     def merge(self, skill: Skill) -> bool:
-        """按校验和添加或更新技能。如果变化返回 True。
+        """按校验和添加或更新技能。如果有变化则返回 True。
 
-        如果同一 id 的技能已存在且校验和匹配：跳过（无变化）。
+        如果同一 ID 的技能已存在且校验和匹配：跳过（无变化）。
         如果同一 id 但校验和不同：更新文件和索引。
         如果是新 id：创建新文件并添加到索引。
         """
@@ -259,7 +259,7 @@ class SkillManager:
             return True
 
     def remove(self, skill_id: str) -> bool:
-        """按 id 移除技能。如果移除成功返回 True。"""
+        """按 ID 移除技能。如果移除成功返回 True。"""
         with self._lock:
             if skill_id not in self._skills:
                 return False
@@ -315,15 +315,15 @@ class SkillManager:
 
     @staticmethod
     def _format_skill_id(skill_id: str) -> str:
-        """格式化技能 id 用于显示，例如 'skill-dbg-1' -> 'Skill-DBG-1',
-        'cp-halfadder' -> 'CP-HalfAdder'。"""
+        """格式化技能 ID 用于显示，例如 'skill-dbg-1' 变为 'Skill-DBG-1'，
+        'cp-halfadder' 变为 'CP-HalfAdder'。"""
         parts = skill_id.split('-')
         if not parts:
             return skill_id
 
         prefix = parts[0].lower()
         if prefix == 'skill':
-            # skill-dbg-1 -> Skill-DBG-1
+            # 例如 skill-dbg-1 格式化为 Skill-DBG-1
             out = 'Skill'
             for p in parts[1:-1]:
                 out += '-' + p.upper()
@@ -333,7 +333,7 @@ class SkillManager:
         elif prefix == 'cp':
             # cp-halfadder -> CP-HalfAdder
             rest = '-'.join(parts[1:])
-            # 标题大小写连接: half-adder -> Half-Adder, halfadder -> HalfAdder
+            # 标题大小写转换：half-adder 变为 Half-Adder，halfadder 变为 HalfAdder
             rest = rest.replace('-', ' ').title().replace(' ', '')
             return 'CP-' + rest
         return skill_id

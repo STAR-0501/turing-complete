@@ -4,7 +4,7 @@
  */
 
 /**
- * 生成唯一 ID
+ * 生成唯一标识符
  * @returns {string} 唯一 ID
  */
 export function generateId() {
@@ -104,7 +104,7 @@ export function copyPortPositions(dest, src) {
 }
 
 /**
- * DOM 快捷获取
+ * 文档对象模型快捷获取
  * @param {string} id - 元素 ID
  * @returns {HTMLElement|null}
  */

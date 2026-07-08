@@ -1,4 +1,4 @@
-"""TC 电路模拟器的子代理生命周期管理。
+"""Turing Complete 电路模拟器的子代理生命周期管理。
 
 提供带并发任务限制的线程化子代理执行。
 子代理是轻量级一次性 LLM 调用，用于并行电路任务。
@@ -100,7 +100,7 @@ class SubagentTask:
     id: str
     goal: str
     circuit_snapshot: dict
-    status: str  # "pending" | "running" | "completed" | "failed"
+    status: str  # "pending"（待处理）| "running"（运行中）| "completed"（已完成）| "failed"（失败）
     result: Optional[str] = None
     error: Optional[str] = None
     thread: Optional[threading.Thread] = None

@@ -1,12 +1,12 @@
 /* ========================================
-   Turing Complete — Cyberpunk Neon Theme
-   Design Tokens & Global Styles
+   Turing Complete — 赛博朋克霓虹主题
+   设计令牌与全局样式
    ======================================== */
 
-/* Google Fonts */
+/* Google 字体 */
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
 
-/* ===== Design Tokens (CSS Custom Properties) ===== */
+/* ===== 设计令牌（CSS 自定义属性） ===== */
 :root {
   /* 主色调 */
   --cyber-cyan: #00ffff;
@@ -370,7 +370,7 @@ body {
   transition: color var(--duration-fast) var(--ease-smooth);
 }
 
-/* ===== Agent 快捷提示按钮 ===== */
+/* ===== 智能助手快捷提示按钮 ===== */
 .agent-prompt-suggestions {
   display: none;
   flex-wrap: wrap;
@@ -403,7 +403,7 @@ body {
   opacity: 1;
 }
 
-/* ===== Agent 侧边栏 ===== */
+/* ===== 智能助手侧边栏 ===== */
 
 /* 侧边栏切换按钮 - 始终固定在右侧边缘 */
 .agent-toggle {
@@ -446,7 +446,7 @@ body {
   pointer-events: none;
 }
 
-/* Agent 侧边栏容器 */
+/* 智能助手侧边栏容器 */
 .agent-sidebar {
   position: fixed;
   right: 0;
@@ -687,7 +687,7 @@ body {
   opacity: 0.85;
 }
 
-/* ===== AI 配置表单 ===== */
+/* ===== 人工智能配置表单 ===== */
 .ai-config-form {
   padding: var(--space-sm) 0;
   width: 100%;
@@ -979,7 +979,7 @@ body {
 
 /* ── 这些选择器已在 .agent-input-footer 中统一处理 ── */
 
-/* ===== 消息中的 Round 标记 ===== */
+/* ===== 消息中的回合标记 ===== */
 .agent-round-marker {
   font-size: 9px;
   color: rgba(0, 255, 255, 0.2);
@@ -1222,7 +1222,7 @@ body {
   box-shadow: 0 0 12px rgba(0, 255, 255, 0.15);
 }
 
-/* ===== AI 加载遮罩 ===== */
+/* ===== 人工智能加载遮罩 ===== */
 .loading-overlay {
   position: fixed;
   top: 0;

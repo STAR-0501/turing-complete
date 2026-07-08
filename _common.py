@@ -1,9 +1,9 @@
-"""Shared utilities for Turing Complete — extracted to eliminate code redundancy.
+"""Turing Complete 的共享工具——消除代码冗余。
 
-Consolidates duplicated functions that previously lived in multiple files:
-- atomic_write_json (was in app.py + ai_commands.py)
-- AI config helpers (was in app.py + subagent_manager.py)
-- build_api_url (was in app.py + subagent_manager.py)
+整合了之前分布在多个文件中的重复函数：
+- atomic_write_json（原在 app.py + ai_commands.py）
+- AI 配置辅助函数（原在 app.py + subagent_manager.py）
+- build_api_url（原在 app.py + subagent_manager.py）
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import tempfile
 from typing import Any
 
 # ──────────────────────────────────────────────
-# Atomic file I/O
+# 原子文件 I/O
 # ──────────────────────────────────────────────
 
 
@@ -52,27 +52,27 @@ def _atomic_write(path: str, write_func) -> None:
 
 
 def atomic_write_json(path: str, data: Any) -> None:
-    """Atomically write JSON data to a file using temp file + os.replace.
+    """使用临时文件 + os.replace 原子写入 JSON 数据。
 
     Args:
-        path: Destination file path.
-        data: JSON-serializable data to write.
+        path: 目标文件路径。
+        data: 可 JSON 序列化的数据。
     """
     _atomic_write(path, lambda f: json.dump(data, f, indent=2, ensure_ascii=False))
 
 
 def atomic_write_text(path: str, content: str) -> None:
-    """Atomically write plain text to a file using temp file + os.replace.
+    """使用临时文件 + os.replace 原子写入纯文本。
 
     Args:
-        path: Destination file path.
-        content: Text content to write.
+        path: 目标文件路径。
+        content: 要写入的文本内容。
     """
     _atomic_write(path, lambda f: f.write(content))
 
 
 # ──────────────────────────────────────────────
-# AI Configuration (single source of truth)
+# AI 配置（唯一来源）
 # ──────────────────────────────────────────────
 
 CONFIG_FILE = "ai_config.json"
@@ -144,7 +144,7 @@ def build_api_url(endpoint: str, base_url: str | None = None) -> str:
 
 
 def load_ai_config() -> dict[str, Any]:
-    """Load AI config from ai_config.json, falling back to defaults."""
+    """从 ai_config.json 加载 AI 配置，回退到默认值。"""
     global _ai_config_cache
     config = dict(_AI_CONFIG_DEFAULTS)
     try:
@@ -158,7 +158,7 @@ def load_ai_config() -> dict[str, Any]:
 
 
 def get_ai_config() -> dict[str, Any]:
-    """Get cached AI config, loading on first call."""
+    """获取缓存的 AI 配置，首次调用时加载。"""
     global _ai_config_cache
     if _ai_config_cache is None:
         return load_ai_config()
@@ -166,7 +166,7 @@ def get_ai_config() -> dict[str, Any]:
 
 
 def save_ai_config(data: dict[str, Any]) -> dict[str, Any]:
-    """Update and persist AI config. Returns the full updated config."""
+    """更新并持久化 AI 配置。返回完整的更新后配置。"""
     global _ai_config_cache
     config = get_ai_config()
     config.update(data)
@@ -176,21 +176,21 @@ def save_ai_config(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def is_ai_configured() -> bool:
-    """Check whether a valid API key is set."""
+    """检查是否设置了有效的 API Key。"""
     cfg = get_ai_config()
     key = cfg.get("api_key", "")
     return bool(key) and key != "YOUR_API_KEY_HERE"
 
 
 def build_api_url(endpoint: str, base_url: str | None = None) -> str:
-    """Build API URL, preventing double path concatenation.
+    """构建 API URL，防止重复拼接路径。
 
     Args:
-        endpoint: API path, e.g. '/chat/completions'.
-        base_url: Optional custom base URL; defaults to saved config.
+        endpoint: API 路径，例如 '/chat/completions'。
+        base_url: 可选的自定义基础 URL；默认使用已保存的配置。
 
     Returns:
-        Fully qualified API URL.
+        完整的 API URL。
     """
     if base_url is None:
         base_url = get_ai_config()["base_url"]

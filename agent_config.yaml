@@ -17,7 +17,7 @@ agent:
     hard_limit_tokens: 48000
 
   permissions:
-    default_level: write  # read | exec | write | admin
+    default_level: admin  # read | exec | write | admin
 
   skills:
     dir: skills

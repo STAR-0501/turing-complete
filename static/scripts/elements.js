@@ -127,7 +127,7 @@ export function createOutputBlock(x, y) {
 
 /**
  * 创建字节输入器元件
- * 拥有 8 个输出端口（D0-D7），存储一个字节数值并输出各位信号
+ * 拥有 8 个输出端口（第 0 位到第 7 位），存储一个字节数值并输出各位信号
  * @param {number} x - x 坐标
  * @param {number} y - y 坐标
  * @returns {object} 字节输入器元件对象
@@ -164,7 +164,7 @@ export function createByteInput(x, y) {
 
 /**
  * 创建字节显示器元件
- * 拥有 8 个输入端口（D0-D7），读取各位信号并显示对应十进制数值
+ * 拥有 8 个输入端口（第 0 位到第 7 位），读取各位信号并显示对应十进制数值
  * @param {number} x - x 坐标
  * @param {number} y - y 坐标
  * @returns {object} 字节显示器元件对象

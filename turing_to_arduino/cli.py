@@ -1,4 +1,4 @@
-"""turing_to_arduino 包的 CLI 入口点。
+"""turing_to_arduino 包的命令行入口点。
 
 支持两种模式：
   1. 仅生成代码（默认）
@@ -80,14 +80,14 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    # ── Mode: doctor ────────────────────────────────────────────────────
+    # ── 模式：诊断 ────────────────────────────────────────────────────
     if args.doctor:
         results = doctor()
         print_doctor_report(results)
         has_fail = any(r["status"] == "fail" for r in results)
         sys.exit(1 if has_fail else 0)
 
-    # ── Mode: list ports ──────────────────────────────────────────────
+    # ── 模式：列出端口 ──────────────────────────────────────────────
     if args.list_ports:
         try:
             boards = detect_boards()
@@ -105,7 +105,7 @@ def main() -> None:
                 print(f"{port} - {name} ({fqbn})")
         return
 
-    # ── Mode: code generation ─────────────────────────────────────────
+    # ── 模式：代码生成 ─────────────────────────────────────────
     circuit_path = Path(args.circuit)
     if not circuit_path.is_file():
         print(f"Error: circuit file not found: {circuit_path}", file=sys.stderr)
@@ -121,7 +121,7 @@ def main() -> None:
         print(f"Error reading circuit file: {e}", file=sys.stderr)
         sys.exit(1)
 
-    # ── Load modules (optional) ───────────────────────────────────────
+    # ── 加载模块（可选） ───────────────────────────────────────
     modules_data = {}
     modules_path = None
     if args.modules is not None:
@@ -140,7 +140,7 @@ def main() -> None:
     else:
         modules_data = {}
 
-    # ── Parse circuit ─────────────────────────────────────────────────
+    # ── 解析电路 ─────────────────────────────────────────────────
     try:
         dag = parse_circuit(data, modules_data)
     except Exception as e:
@@ -152,7 +152,7 @@ def main() -> None:
     gates = len(dag.gates)
     print(f"Parsed circuit: {inputs} inputs, {outputs} outputs, {gates} gates")
 
-    # ── Generate sketch ───────────────────────────────────────────────
+    # ── 生成草图 ───────────────────────────────────────────────
     try:
         sketch_code = generate_arduino_sketch(dag)
     except Exception as e:
@@ -171,7 +171,7 @@ def main() -> None:
 
     print(f"Sketch written to {output_dir}/sketch.ino")
 
-    # ── Upload mode ───────────────────────────────────────────────────
+    # ── 上传模式 ───────────────────────────────────────────────────
     if args.upload:
         if not check_arduino_cli():
             from .uploader import _get_arduino_cli_install_guide

@@ -40,20 +40,20 @@ def generate_arduino_sketch(dag: CircuitDAG) -> str:
     """将 CircuitDAG 转换为 Arduino .ino 草图字符串。
 
     生成的草图使用信号流变量方法：
-    - INPUT 节点通过 digitalRead 读入 bool 变量。
-    - 门电路（AND/OR/NOT/FUNCTION）按拓扑顺序求值，
-      每个门输出到顺序编号的 bool 变量（t1, t2, ...）。
-    - OUTPUT 节点通过 digitalWrite 写入源变量。
+    - 输入节点通过 digitalRead 读入布尔变量。
+    - 门电路（AND/OR/NOT/函数）按拓扑顺序求值，
+      每个门输出到顺序编号的布尔变量（t1, t2, ...）。
+    - 输出节点通过 digitalWrite 写入源变量。
 
     参数:
-        dag: 来自 circuit_parser 的拓扑排序 CircuitDAG。
+        dag: 来自电路解析器的拓扑排序 CircuitDAG。
 
     返回:
         一个完整的 Arduino .ino 文件字符串。
     """
     lines: list[str] = []
 
-    # ── Pin definitions ──────────────────────────────────────────────
+    # ── 引脚定义 ──────────────────────────────────────────────
     io_nodes = list(dag.inputs) + list(dag.outputs)
     pin_defs = []
     for node in io_nodes:
@@ -76,7 +76,7 @@ def generate_arduino_sketch(dag: CircuitDAG) -> str:
     lines.append("}")
     lines.append("")
 
-    # ── Build variable name map ──────────────────────────────────────
+    # ── 构建变量名映射 ──────────────────────────────────────
     var_map: Dict[str, str] = {}
 
     # INPUT 节点：使用别名（如果可用），否则使用 input_{id}

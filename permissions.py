@@ -1,4 +1,4 @@
-"""TC AI Agent 的权限系统。
+"""Turing Complete AI 代理的权限系统。
 
 定义工具级别的权限等级和权限检查器，
 对通过 execute_circuit_command 分发的每条命令进行权限门控。

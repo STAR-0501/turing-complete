@@ -14,8 +14,8 @@
 function getInputSourceState(elements, wires, targetElementId, targetPortId) {
   // 查找连接到该输入端口的导线
   // 导线可能有两种方向：
-  // 1. start (输出) -> end (输入): end.elementId === targetElementId
-  // 2. start (输入) -> end (输出): start.elementId === targetElementId
+  // 1. 起点（输出）到终点（输入）：终点元件标识符等于目标元件标识符
+  // 2. 起点（输入）到终点（输出）：起点元件标识符等于目标元件标识符
 
   for (const wire of wires) {
     // 情况1：导线的终点连接到目标元件的输入端口
@@ -102,7 +102,7 @@ function hasInputConnection(wires, targetElementId, targetPortId) {
  * @param {Map} functionCache - 模块计算缓存，避免重复计算
  * @returns {Array} 模块元件各输出端口的状态数组
  */
-// 将模块元件的输入端口值赋给内部的 INPUT 元件
+// 将模块元件的输入端口值赋给内部的输入元件
 function calculateModuleElement(moduleElement, elements, wires, functionCache = new Map(), depth = 0) {
   if (!moduleElement.moduleData) {
     return [];
@@ -117,7 +117,7 @@ function calculateModuleElement(moduleElement, elements, wires, functionCache = 
   const inputElementIds = moduleElement.moduleData.inputElementIds;
   const outputElementIds = moduleElement.moduleData.outputElementIds || [];
 
-  // 将模块元件的输入端口值赋给内部的 INPUT 元件
+  // 将模块元件的输入端口值赋给内部的输入元件
   for (let i = 0; i < moduleElement.inputs.length; i++) {
     const inputPort = moduleElement.inputs[i];
     const inputState = getInputSourceState(elements, wires, moduleElement.id, inputPort.id);
@@ -199,7 +199,7 @@ function calculateModuleElement(moduleElement, elements, wires, functionCache = 
         }
         newState = inputTrue;
       } else if (element.type === 'BYTE_INPUT') {
-        // 字节输入器：将 byteValue 分解为 8 个输出位
+        // 字节输入器：将字节数值分解为 8 个输出位
         const portStates = [];
         const bv = element.byteValue || 0;
         for (let i = 0; i < 8; i++) {
@@ -208,7 +208,7 @@ function calculateModuleElement(moduleElement, elements, wires, functionCache = 
         element.portStates = portStates;
         newState = false;
       } else if (element.type === 'BYTE_OUTPUT') {
-        // 字节显示器：读取 8 个输入位合并为 byteValue
+        // 字节显示器：读取 8 个输入位合并为字节数值
         const portStates = [];
         let byteVal = 0;
         for (let i = 0; i < element.inputs.length && i < 8; i++) {
@@ -276,7 +276,7 @@ export function calculateCircuit(elements, wires) {
       let newState = element.state;
 
       if (element.type === 'AND') {
-        // 与门：所有输入为true时输出为true
+        // 与门：所有输入为真时输出为真
         let allTrue = true;
         let allConnected = true;
         for (const input of element.inputs) {
@@ -291,10 +291,10 @@ export function calculateCircuit(elements, wires) {
             break;
           }
         }
-        // 如果不是所有输入都有连接，或有输入为false，与门输出false
+        // 如果不是所有输入都有连接，或有输入为假，与门输出假
         newState = allConnected && allTrue;
       } else if (element.type === 'OR') {
-        // 或门：任何输入为true时输出为true
+        // 或门：任何输入为真时输出为真
         let anyTrue = false;
         let hasInput = false;
         for (const input of element.inputs) {
@@ -307,10 +307,10 @@ export function calculateCircuit(elements, wires) {
             }
           }
         }
-        // 如果没有输入连接，或门输出false
+        // 如果没有输入连接，或门输出假
         newState = hasInput ? anyTrue : false;
       } else if (element.type === 'NOT') {
-        // 非门：输入为true时输出为false，反之亦然
+        // 非门：输入为真时输出为假，反之亦然
         let inputTrue = false;
         let hasInput = false;
         for (const input of element.inputs) {
@@ -323,7 +323,7 @@ export function calculateCircuit(elements, wires) {
             }
           }
         }
-        // 如果没有输入连接，非门输出false
+        // 如果没有输入连接，非门输出假
         newState = hasInput ? !inputTrue : false;
       } else if (element.type === 'OUTPUT') {
         // 输出元件：显示输入状态
@@ -339,7 +339,7 @@ export function calculateCircuit(elements, wires) {
         }
         newState = inputTrue;
       } else if (element.type === 'BYTE_INPUT') {
-        // 字节输入器：将 byteValue 分解为 8 个输出位
+        // 字节输入器：将字节数值分解为 8 个输出位
         const portStates = [];
         const bv = element.byteValue || 0;
         for (let i = 0; i < 8; i++) {
@@ -348,7 +348,7 @@ export function calculateCircuit(elements, wires) {
         element.portStates = portStates;
         newState = false;
       } else if (element.type === 'BYTE_OUTPUT') {
-        // 字节显示器：读取 8 个输入位合并为 byteValue
+        // 字节显示器：读取 8 个输入位合并为字节数值
         const portStates = [];
         let byteVal = 0;
         for (let i = 0; i < element.inputs.length && i < 8; i++) {
@@ -401,7 +401,7 @@ export function calculateCircuit(elements, wires) {
               ? outputStates[wire.start.portIndex]
               : outputStates[0] || false;
         } else if (startElement.type === 'BYTE_INPUT') {
-          // BYTE_INPUT 元件根据 portId 查找索引获取端口状态
+          // 字节输入器元件根据端口标识符查找索引获取端口状态
           const portStates = startElement.portStates || [];
           const outIdx = startElement.outputs.findIndex((p) => p.id === wire.start.portId);
           wireState = outIdx >= 0 && outIdx < portStates.length ? portStates[outIdx] : false;

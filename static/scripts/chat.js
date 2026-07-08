@@ -1,6 +1,6 @@
 /**
- * Agent 侧边栏模块
- * 处理与 AI 的对话和指令同步 — 右侧滑入侧边栏
+ * 助手侧边栏模块
+ * 处理与人工智能的对话和指令同步 — 右侧滑入侧边栏
  */
 import { loadFromServer } from './app.js';
 
@@ -19,9 +19,9 @@ const ANSWER_MARKER = '__TC_ANSWER__';
 const STATE_CHANGED_MARKER = '__TC_STATE_CHANGED__';
 
 let thinkingMode = false;
-let currentSessionId = ''; // 当前对话的 session_id
+let currentSessionId = ''; // 当前对话的会话标识符
 
-// 初始化 Agent 侧边栏
+// 初始化助手侧边栏
 export function initChat() {
   // 切换按钮：打开侧边栏
   agentToggle.addEventListener('click', () => {
@@ -36,7 +36,7 @@ export function initChat() {
     agentToggle.classList.remove('hidden');
   });
 
-  // 拖拽拉伸手柄：调整侧边栏宽度（仅拖拽时挂载 document 监听器，释放后立即移除）
+  // 拖拽拉伸手柄：调整侧边栏宽度（仅拖拽时挂载文档监听器，释放后立即移除）
   let isResizing = false;
   const MIN_WIDTH = 280;
   const MAX_WIDTH = 600;
@@ -69,7 +69,7 @@ export function initChat() {
     document.addEventListener('mouseup', onResizeEnd);
   });
 
-  // textarea 自动扩展高度（无滚动条，随内容增长）
+  // 文本框自动扩展高度（无滚动条，随内容增长）
   const autoResize = () => {
     agentInput.style.height = 'auto';
     agentInput.style.height = agentInput.scrollHeight + 'px';
@@ -159,7 +159,7 @@ export function initChat() {
     cfgTestBtn.addEventListener('click', testAiConfig);
   }
 
-  // 更换 API Key 按钮
+  // 更换接口密钥按钮
   const changeBtn = document.getElementById('btn-change-apikey');
   if (changeBtn) {
     changeBtn.addEventListener('click', () => {
@@ -179,7 +179,7 @@ export function initChat() {
   }
 }
 
-// 检查 AI 配置状态，切换表单/聊天界面
+// 检查人工智能配置状态，切换表单或聊天界面
 async function checkAiConfig() {
   const configForm = document.getElementById('ai-config-form');
   const promptSuggestions = document.getElementById('agent-prompt-suggestions');
@@ -222,7 +222,7 @@ async function checkAiConfig() {
   }
 }
 
-// 保存 AI 配置
+// 保存人工智能配置
 async function saveAiConfig() {
   const cfgSaveBtn = document.getElementById('cfg-save-btn');
   const cfgStatus = document.getElementById('cfg-status');
@@ -277,7 +277,7 @@ async function saveAiConfig() {
   }
 }
 
-// 测试 API Key 连接
+// 测试接口密钥连接
 async function testAiConfig() {
   const cfgTestBtn = document.getElementById('cfg-test-btn');
   const cfgStatus = document.getElementById('cfg-status');
@@ -363,7 +363,7 @@ async function loadConversationMessages(sessionId) {
           addMessage(content, 'user');
         } else if (type === 'assistant') {
           const div = addMessage('', 'ai');
-          // 显示纯文本内容（不含 thinking/answer 标记）
+          // 显示纯文本内容（不含思考/回答标记）
           const cleaned = content
             .replace(new RegExp(THINKING_MARKER, 'g'), '')
             .replace(new RegExp(ANSWER_MARKER, 'g'), '')
@@ -374,7 +374,7 @@ async function loadConversationMessages(sessionId) {
           const div = addMessage('[系统] ' + content, 'ai');
           div.style.opacity = '0.6';
         }
-        // 忽略 llm_request, llm_response, command, observe, plan 等内部类型
+        // 忽略请求、响应、指令、观察、计划等内部类型
       }
     }
   } catch (err) {
@@ -390,7 +390,7 @@ async function sendMessage() {
   addMessage(text, 'user');
   agentInput.value = '';
 
-  // 创建 AI 消息容器
+  // 创建人工智能消息容器
   const aiMsgDiv = addMessage('', 'ai');
   let fullContent = '';
   let lastRenderTime = 0;
@@ -473,7 +473,7 @@ async function sendMessage() {
 
       const chunk = decoder.decode(value, { stream: true });
 
-      // 解析首块中的 session_id 标记
+      // 解析首块中的会话标识符标记
       if (!sessionParsed && chunk.startsWith('__TC_SESSION__:')) {
         const nlIdx = chunk.indexOf('\n');
         if (nlIdx !== -1) {
@@ -513,7 +513,7 @@ export function addMessage(text, type) {
   const div = document.createElement('div');
   div.className = `agent-message ${type}`;
   if (type === 'ai') {
-    // AI 消息用 textContent 初始占位，后续 SSE 流式填充 innerHTML
+    // 人工智能消息用文本内容初始占位，后续服务器推送事件流式填充内部 HTML
     div.textContent = text || '...';
   } else if (type === 'round') {
     div.className = 'agent-round-marker';
@@ -526,7 +526,7 @@ export function addMessage(text, type) {
   return div;
 }
 
-// 暴露给 app.js 用于 round 标记和自动展开
+// 暴露给主应用模块用于轮次标记和自动展开
 export function openAgentSidebar() {
   agentSidebar.classList.add('open');
   agentToggle.classList.add('hidden');
